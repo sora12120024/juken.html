@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>受験早押し決戦 - 大学受験知識バトル｜英単語・日本史・世界史オンライン対戦</title>
+  <meta name="description" content="大学受験の英単語・日本史・世界史を1文字ずつ4択早押しで競う無料オンライン対戦クイズゲーム。全国の受験生とランク戦やルーム対戦で知識を鍛えよう！" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase SDK (Compat版で単一HTMLから即座にRealtime Database接続) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Shippori+Mincho:wght@600;800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-velvet: #16110e;
+      --bg-wood: #231812;
+      --bg-parchment: #f5efe0;
+      --gold-light: #f3d078;
+      --gold-main: #c8963e;
+      --gold-dark: #7a5418;
+    }
+
+    body {
+      background-color: var(--bg-velvet);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(200, 150, 62, 0.14) 0%, transparent 65%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 8px);
+      color: #f3ead8;
+      font-family: 'Noto Serif JP', serif;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    .font-title { font-family: 'Shippori Mincho', 'Noto Serif JP', serif; }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+
+    .classic-panel {
+      background: linear-gradient(180deg, #271b14 0%, #1b120d 100%);
+      border: 2px solid #8a6427;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(243, 208, 120, 0.25);
+    }
+
+    .parchment-card {
+      background: linear-gradient(180deg, #faf5e8 0%, #efe4cc 100%);
+      color: #241911;
+      border: 3px solid #9c722c;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(156, 114, 44, 0.18);
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, #e5be6b 0%, #b8842c 55%, #8c5e14 100%);
+      color: #1c1208;
+      border: 1px solid #fae3a8;
+      box-shadow: 0 4px 0 #593908, 0 8px 16px rgba(0,0,0,0.5);
+      transition: all 0.12s ease;
+    }
+    .gold-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .gold-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #593908, 0 3px 8px rgba(0,0,0,0.5); }
+    .gold-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .buzzer-btn {
+      background: radial-gradient(circle at 35% 30%, #ff5a5a 0%, #c91818 55%, #750808 100%);
+      border: 6px solid #d4a348;
+      box-shadow: 0 10px 0 #4d0404, 0 14px 0 #6e4e16, 0 20px 35px rgba(0, 0, 0, 0.85), inset 0 4px 12px rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .buzzer-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .buzzer-btn:active:not(:disabled) {
+      transform: translateY(8px);
+      box-shadow: 0 2px 0 #4d0404, 0 6px 0 #6e4e16, 0 10px 18px rgba(0, 0, 0, 0.85), inset 0 2px 6px rgba(255, 255, 255, 0.3);
+    }
+    .buzzer-btn:disabled {
+      background: radial-gradient(circle at 35% 30%, #6b5e57 0%, #423833 70%, #29221e 100%);
+      border-color: #6b5839;
+      box-shadow: 0 6px 0 #1f1916;
+      cursor: not-allowed;
+    }
+
+    .tile-btn {
+      background: linear-gradient(180deg, #fffdf7 0%, #e8dcc4 100%);
+      color: #1f150e;
+      border: 2px solid #9c722c;
+      box-shadow: 0 4px 0 #704f18, 0 6px 12px rgba(0,0,0,0.45);
+      transition: all 0.08s ease;
+    }
+    .tile-btn:hover:not(:disabled) { background: linear-gradient(180deg, #fff9e6 0%, #f5e2b8 100%); transform: translateY(-2px); }
+    .tile-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #704f18; }
+
+    /* バナー広告スロット（Google AdSense 等差し替え用枠） */
+    .ad-banner-slot {
+      background: linear-gradient(180deg, #1a130e 0%, #120c09 100%);
+      border: 1px dashed rgba(200, 150, 62, 0.45);
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.38s ease-in-out; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-700 selection:text-white flex flex-col justify-between">
+
+  <div id="app" class="max-w-4xl w-full mx-auto px-4 py-6">
+    <!-- ヘッダー -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-amber-700/50">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-800 p-0.5 shadow-lg">
+          <div class="w-full h-full rounded-full bg-[#1d140e] flex items-center justify-center text-amber-300 font-title font-black text-xl">
+            決
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] tracking-[0.2em] text-amber-400/90 font-cinzel">UNIVERSITY ENTRANCE QUIZ BATTLE</span>
+            <span id="firebase-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-900/80 text-amber-200 border border-amber-500/40">接続確認中...</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-title font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500">
+            受験早押し決戦
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="classic-panel px-3 py-1.5 rounded-lg flex items-center gap-2.5">
+          <div>
+            <div class="text-[10px] text-amber-300/80">公式レート / 称号</div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="header-rating" class="font-cinzel font-bold text-lg text-amber-300">1500</span>
+              <span id="header-rank-title" class="text-xs px-1.5 py-0.5 rounded bg-amber-900/70 border border-amber-500/40 text-amber-100">見習い受験生</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="classic-panel px-3 py-2 rounded-lg text-amber-200 hover:text-amber-100 text-sm" title="効果音切替">
+          🔊 音ON
+        </button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main id="main-view"></main>
+
+    <!-- フッター（Google AdSense審査対応＆サイト情報リンク） -->
+    <footer class="mt-10 pt-5 border-t border-amber-800/40 text-center text-xs text-amber-300/70 space-y-2.5">
+      <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
+        <button onclick="openInfoModal('rules')" class="hover:text-amber-200 underline">遊び方・公式ルール</button>
+        <button onclick="openInfoModal('guide')" class="hover:text-amber-200 underline">科目別・早押し攻略ガイド</button>
+        <button onclick="openInfoModal('privacy')" class="hover:text-amber-200 underline">プライバシーポリシー・広告配信について</button>
+        <button onclick="openInfoModal('contact')" class="hover:text-amber-200 underline">運営情報・お問い合わせ</button>
+      </div>
+      <div class="text-[11px] text-amber-400/50 font-cinzel">
+        &copy; 2026 JUKEN HAYAOSHI KESSEN. All Rights Reserved.
+      </div>
+    </footer>
+  </div>
+
+  <!-- モーダル領域 -->
+  <div id="modal-root" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50"></div>
+
+  <script>
+    // =========================================================================
+    // 0. Firebase 初期化（ご提供いただいた本番設定値を接続）
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBB7FHQ-Tz9MrvLDBGTu-i8KDbG7oVXyEc",
+      authDomain: "juken-quiz-battle.firebaseapp.com",
+      databaseURL: "https://juken-quiz-battle-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "juken-quiz-battle",
+      storageBucket: "juken-quiz-battle.firebasestorage.app",
+      messagingSenderId: "777877172161",
+      appId: "1:777877172161:web:043ba7335af1818a25c940",
+      measurementId: "G-FEGEXBC1D3"
+    };
+
+    let db = null;
+    let isFirebaseReady = false;
+
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      db.ref('.info/connected').on('value', (snap) => {
+        const badge = document.getElementById('firebase-status-badge');
+        if (snap.val() === true) {
+          isFirebaseReady = true;
+          badge.textContent = '🟢 ONLINE接続済';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/50';
+        } else {
+          badge.textContent = '🟡 サーバー接続待機';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-900/80 text-amber-200 border border-amber-500/40';
+        }
+      });
+    } catch (err) {
+      console.warn("Firebase初期化エラー（ローカルモードで継続）:", err);
+    }
+
+    // プレイヤー固有セッションID
+    const MY_CLIENT_ID = sessionStorage.getItem('quiz_client_id') || ('u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
+    sessionStorage.setItem('quiz_client_id', MY_CLIENT_ID);
+
+    // =========================================================================
+    // 1. 大容量・厳選検証済み問題データベース（全科目×全4難易度 各20問以上・合計240問超）
+    // =========================================================================
+    const RAW_QUESTION_BANK = {
+      english: {
+        1: [
+          { q: "「〜を放棄する、見捨てる」という意味の動詞は？", a: "abandon", display: "abandon (放棄する)" },
+          { q: "「能力、才能」という意味の名詞は？", a: "ability", display: "ability (能力)" },
+          { q: "「〜を吸収する、夢中にさせる」という意味の動詞は？", a: "absorb", display: "absorb (吸収する)" },
+          { q: "「正確な、的確な」という意味の形容詞は？", a: "accurate", display: "accurate (正確な)" },
+          { q: "「〜を達成する、成し遂げる」という意味の動詞は？", a: "achieve", display: "achieve (達成する)" },
+          { q: "「〜を獲得する、身につける」という意味の動詞は？", a: "acquire", display: "acquire (獲得する)" },
+          { q: "「利点、有利な点」という意味の名詞は？", a: "advantage", display: "advantage (利点)" },
+          { q: "「〜する余裕がある」という意味の動詞は？", a: "afford", display: "afford (〜する余裕がある)" },
+          { q: "「古代の、昔からの」という意味の形容詞は？", a: "ancient", display: "ancient (古代の)" },
+          { q: "「〜を申し込む、適用する」という意味の動詞は？", a: "apply", display: "apply (申し込む・適用する)" },
+          { q: "「〜に近づく、接近する」という意味の動詞は？", a: "approach", display: "approach (接近する)" },
+          { q: "「〜を準備する、手配する」という意味の動詞は？", a: "arrange", display: "arrange (手配する)" },
+          { q: "「〜を避ける、回避する」という意味の動詞は？", a: "avoid", display: "avoid (避ける)" },
+          { q: "「利益、恩恵」という意味の名詞は？", a: "benefit", display: "benefit (利益・恩恵)" },
+          { q: "「〜を責める、〜のせいにする」という意味の動詞は？", a: "blame", display: "blame (責める)" },
+          { q: "「〜を主張する、要求する」という意味の動詞は？", a: "claim", display: "claim (主張する)" },
+          { q: "「〜を結合する、組み合わせる」という意味の動詞は？", a: "combine", display: "combine (組み合わせる)" },
+          { q: "「〜を比較する」という意味の動詞は？", a: "compare", display: "compare (比較する)" },
+          { q: "「〜を心配する、関係する」という意味の動詞は？", a: "concern", display: "concern (関係する・心配する)" },
+          { q: "「〜を確認する、裏付ける」という意味の動詞は？", a: "confirm", display: "confirm (確認する)" },
+          { q: "「〜を含む、収容する」という意味の動詞は？", a: "contain", display: "contain (含む)" },
+          { q: "「現在の、現代の」という意味の形容詞は？", a: "current", display: "current (現在の)" }
+        ],
+        2: [
+          { q: "「〜を伴う、〜と同行する」という意味の動詞は？", a: "accompany", display: "accompany (同行する)" },
+          { q: "「〜を蓄積する、集める」という意味の動詞は？", a: "accumulate", display: "accumulate (蓄積する)" },
+          { q: "「十分な、適切な」という意味の形容詞は？", a: "adequate", display: "adequate (十分な)" },
+          { q: "「〜を認める、承認する」という意味の動詞は？", a: "acknowledge", display: "acknowledge (認める)" },
+          { q: "「曖昧な、多義的な」という意味の形容詞は？", a: "ambiguous", display: "ambiguous (曖昧な)" },
+          { q: "「〜を予期する、楽しみに待つ」という意味の動詞は？", a: "anticipate", display: "anticipate (予期する)" },
+          { q: "「明らかな、明白な」という意味の形容詞は？", a: "apparent", display: "apparent (明白な)" },
+          { q: "「〜の真価を認める、感謝する」という意味の動詞は？", a: "appreciate", display: "appreciate (真価を認める)" },
+          { q: "「〜を割り当てる、配分する」という意味の動詞は？", a: "allocate", display: "allocate (割り当てる)" },
+          { q: "「〜を変える、改変する」という意味の動詞は？", a: "alter", display: "alter (変える)" },
+          { q: "「〜を評価する、査定する」という意味の動詞は？", a: "assess", display: "assess (評価する)" },
+          { q: "「〜を思い込む、仮定する」という意味の動詞は？", a: "assume", display: "assume (仮定する・思い込む)" },
+          { q: "「〜を保証する、請け合う」という意味の動詞は？", a: "assure", display: "assure (保証する)" },
+          { q: "「〜を属性とみなす、〜のせいにする」という意味の動詞は？", a: "attribute", display: "attribute (〜のせいにする)" },
+          { q: "「〜を補償する、埋め合わせる」という意味の動詞は？", a: "compensate", display: "compensate (補償する)" },
+          { q: "「〜を納得させる、確信させる」という意味の動詞は？", a: "convince", display: "convince (確信させる)" },
+          { q: "「〜を奪う、剥奪する」という意味の動詞は？", a: "deprive", display: "deprive (奪う)" },
+          { q: "「〜を区別する、見分ける」という意味の動詞は？", a: "distinguish", display: "distinguish (区別する)" },
+          { q: "「〜を強調する、重視する」という意味の動詞は？", a: "emphasize", display: "emphasize (強調する)" },
+          { q: "「〜に遭遇する、直面する」という意味の動詞は？", a: "encounter", display: "encounter (遭遇する)" }
+        ],
+        3: [
+          { q: "「〜を廃止する、撤廃する」という意味の動詞は？", a: "abolish", display: "abolish (廃止する)" },
+          { q: "「〜を悪化させる」という意味の動詞は？", a: "aggravate", display: "aggravate (悪化させる)" },
+          { q: "「〜を緩和する、和らげる」という意味の動詞は？", a: "alleviate", display: "alleviate (緩和する)" },
+          { q: "「〜を肥やす、豊かにする」という意味の動詞は？", a: "enrich", display: "enrich (豊かにする)" },
+          { q: "「〜を根絶する、撲滅する」という意味の動詞は？", a: "eradicate", display: "eradicate (根絶する)" },
+          { q: "「避けられない、必然的な」という意味の形容詞は？", a: "inevitable", display: "inevitable (避けられない)" },
+          { q: "「〜を妨げる、阻害する」という意味の動詞は？", a: "inhibit", display: "inhibit (阻害する)" },
+          { q: "「自発的な、自然発生的な」という意味の形容詞は？", a: "spontaneous", display: "spontaneous (自発的な)" },
+          { q: "「〜を損なう、徐々に弱める」という意味の動詞は？", a: "undermine", display: "undermine (徐々に損なう)" },
+          { q: "「傷つきやすい、脆弱な」という意味の形容詞は？", a: "vulnerable", display: "vulnerable (脆弱な)" },
+          { q: "「〜を一致させる、調停する」という意味の動詞は？", a: "reconcile", display: "reconcile (調停する・和解させる)" },
+          { q: "「〜を軽蔑する、見下す」という意味の動詞は？", a: "despise", display: "despise (軽蔑する)" },
+          { q: "「〜を悪化させる、退化させる」という意味の動詞は？", a: "deteriorate", display: "deteriorate (悪化する)" },
+          { q: "「〜を識別する、認識する」という意味の動詞は？", a: "discern", display: "discern (識別する)" },
+          { q: "「〜を追い払う、払拭する」という意味の動詞は？", a: "dispel", display: "dispel (払拭する)" },
+          { q: "「〜を誇張する、大げさに言う」という意味の動詞は？", a: "exaggerate", display: "exaggerate (誇張する)" },
+          { q: "「〜を搾取する、開発する」という意味の動詞は？", a: "exploit", display: "exploit (搾取する・活用する)" },
+          { q: "「〜を妨害する、挫折させる」という意味の動詞は？", a: "frustrate", display: "frustrate (挫折させる)" },
+          { q: "「〜を照らす、解明する」という意味の動詞は？", a: "illuminate", display: "illuminate (照らす・解明する)" },
+          { q: "「不可欠な、必須の」という意味の形容詞は？", a: "indispensable", display: "indispensable (不可欠な)" }
+        ],
+        4: [
+          { q: "「どこにでもある、遍在する」という意味の難関大頻出形容詞は？", a: "ubiquitous", display: "ubiquitous (遍在する)" },
+          { q: "「つかの間の、短命な」という意味の難関大頻出形容詞は？", a: "ephemeral", display: "ephemeral (つかの間の)" },
+          { q: "「〜を悪化させる、憤慨させる」という意味の難関大頻出動詞は？", a: "exacerbate", display: "exacerbate (悪化させる)" },
+          { q: "「細心の注意を払う、几帳面な」という意味の難関大頻出形容詞は？", a: "meticulous", display: "meticulous (几帳面な)" },
+          { q: "「〜を和らげる、なだめる」という意味の難関大頻出動詞は？", a: "mitigate", display: "mitigate (和らげる)" },
+          { q: "「一見もっともらしい、見かけ倒しの」という意味の形容詞は？", a: "specious", display: "specious (見かけ倒しの)" },
+          { q: "「おべっかを使う、へつらう」という意味の難関大頻出形容詞は？", a: "obsequious", display: "obsequious (へつらう)" },
+          { q: "「頑固な、強情な」という意味の難関大頻出形容詞は？", a: "obstinate", display: "obstinate (頑固な)" },
+          { q: "「〜を難読化する、曖昧にする」という意味の動詞は？", a: "obfuscate", display: "obfuscate (曖昧にする)" },
+          { q: "「全知の、何でも知っている」という意味の形容詞は？", a: "omniscient", display: "omniscient (全知の)" },
+          { q: "「〜を排除する、未然に防ぐ」という意味の動詞は？", a: "obviate", display: "obviate (未然に防ぐ)" },
+          { q: "「不吉な、縁起の悪い」という意味の形容詞は？", a: "ominous", display: "ominous (不吉な)" },
+          { q: "「〜を骨抜きにする、弱体化させる」という意味の動詞は？", a: "enervate", display: "enervate (気力を奪う)" },
+          { q: "「博学な、学識豊かな」という意味の形容詞は？", a: "erudite", display: "erudite (博学な)" },
+          { q: "「難解な、秘教的な」という意味の形容詞は？", a: "esoteric", display: "esoteric (難解な)" },
+          { q: "「気まぐれな、移り気な」という意味の形容詞は？", a: "capricious", display: "capricious (気まぐれな)" },
+          { q: "「有害な、破壊的な」という意味の形容詞は？", a: "pernicious", display: "pernicious (有害な)" },
+          { q: "「〜を軽視する、けなす」という意味の動詞は？", a: "disparage", display: "disparage (けなす)" },
+          { q: "「多作の、豊かな」という意味の形容詞は？", a: "prolific", display: "prolific (多作の)" },
+          { q: "「口数の少ない、無口な」という意味の形容詞は？", a: "taciturn", display: "taciturn (無口な)" }
+        ]
+      },
+      japanese_history: {
+        1: [
+          { q: "645年、中大兄皇子や中臣鎌足らが蘇我入鹿を倒して始めた政治改革は？", a: "たいかのかいしん", display: "大化の改新" },
+          { q: "710年に元明天皇が遷都した、唐の長安を模した都は？", a: "へいじょうきょう", display: "平城京" },
+          { q: "794年に桓武天皇が遷都した、現在の京都市にあたる都は？", a: "へいあんきょう", display: "平安京" },
+          { q: "1192年頃に征夷大将軍となり、鎌倉幕府を開いた人物は？", a: "みなもとのよりとも", display: "源頼朝" },
+          { q: "1600年、徳川家康率いる東軍と石田三成率いる西軍が激突した戦いは？", a: "せきがはらのたたかい", display: "関ヶ原の戦い" },
+          { q: "1867年、第15代将軍徳川慶喜が政権を朝廷に返上した出来事は？", a: "たいせいほうかん", display: "大政奉還" },
+          { q: "聖徳太子が制定した、役人の心構えを示した全十七条の法は？", a: "じゅうしちじょうのけんぽう", display: "十七条の憲法" },
+          { q: "1543年、ポルトガル人によって鉄砲が伝来した鹿児島県の島は？", a: "たねがしま", display: "種子島" },
+          { q: "1635年、3代将軍徳川家光が制度化した、大名に江戸と領地を往復させた制度は？", a: "さんきんこうたい", display: "参勤交代" },
+          { q: "1854年、ペリーと江戸幕府の間で締結され、下田・箱館を開港した条約は？", a: "にちべいわしんじょうやく", display: "日米和親条約" },
+          { q: "701年に藤原不比等らが中心となって完成させた、律と令からなる基本法典は？", a: "たいほうりつりょう", display: "大宝律令" },
+          { q: "894年、菅原道真の建議によって停止された、唐への使節派遣制度は？", a: "けんとうし", display: "遣唐使" },
+          { q: "1167年に武士として初めて太政大臣となり、日宋貿易を推進した人物は？", a: "たいらのきよもり", display: "平清盛" },
+          { q: "1338年に征夷大将軍となり、京都に室町幕府を開いた人物は？", a: "あしかがたかうじ", display: "足利尊氏" },
+          { q: "1549年、鹿児島に上陸して日本にキリスト教を伝えたイエズス会宣教師は？", a: "フランシスコザビエル", display: "フランシスコ・ザビエル" },
+          { q: "1582年、明智光秀が主君である織田信長を京都の寺院で襲撃した事件は？", a: "ほんのうじのへん", display: "本能寺の変" },
+          { q: "1603年に征夷大将軍に任じられ、江戸幕府を開いた人物は？", a: "とくがわいえやす", display: "徳川家康" },
+          { q: "1858年、大老井伊直弼が朝廷の勅許を得ずにアメリカと調印した不平等条約は？", a: "にちべいしゅうこうつうしょうじょうやく", display: "日米修好通商条約" },
+          { q: "1868年、明治天皇が五箇条の御誓文を発布した翌日に定めた新しい元号は？", a: "めいじ", display: "明治" },
+          { q: "1871年、従来の藩を廃止して中央政府が任命する知事を置いた行政改革は？", a: "はいはんちけん", display: "廃藩置県" }
+        ],
+        2: [
+          { q: "743年、聖武天皇が出した、開墾した土地の永久私有を認める法令は？", a: "こんでんえいねんしざいほう", display: "墾田永年私財法" },
+          { q: "1232年、執権北条泰時が制定した武家社会初の成文法は？", a: "ごせいばいしきもく", display: "御成敗式目" },
+          { q: "1467年、足利義政の後継争いなどを背景に始まった約11年間の戦乱は？", a: "おうにんのらん", display: "応仁の乱" },
+          { q: "1575年、織田信長・徳川家康連合軍が武田勝頼の騎馬隊を破った戦いは？", a: "ながしののたたかい", display: "長篠の戦い" },
+          { q: "1716年から8代将軍徳川吉宗が行った、目安箱の設置や上げ米の制を含む改革は？", a: "きょうほうのかいかく", display: "享保の改革" },
+          { q: "1873年、明治政府が地価の3%を現金で納めさせることとした税制改革は？", a: "ちそかいせい", display: "地租改正" },
+          { q: "1889年2月11日に発布された、大日本帝国憲法と同時に制定された皇室の法典は？", a: "こうしつてんぱん", display: "皇室典範" },
+          { q: "1925年、満25歳以上の男子に選挙権を与えた法律は？", a: "ふつうせんきょほう", display: "普通選挙法" },
+          { q: "672年、天智天皇の死後に大友皇子と大海人皇子が皇位を争った古代最大の内乱は？", a: "じんしんのらん", display: "壬申の乱" },
+          { q: "1086年、白河上皇が譲位後に上皇として政治を行う体制を始めた政治形態は？", a: "いんせい", display: "院政" },
+          { q: "1274年と1281年の2度にわたり、モンゴル帝国軍が北部九州に襲来した出来事は？", a: "げんこう", display: "元寇" },
+          { q: "1297年、御家人の窮乏を救うため鎌倉幕府が発布した債務破棄の法令は？", a: "えいにんのとくせいれい", display: "永仁の徳政令" },
+          { q: "1588年、豊臣秀吉が百姓から武器を没収し兵農分離を進めた法令は？", a: "かたながりれい", display: "刀狩令" },
+          { q: "1637年、重税やキリシタン弾圧に苦しむ農民が天草四郎を総大将に起こした一揆は？", a: "しまばらあまくさいっき", display: "島原・天草一揆" },
+          { q: "1787年から老中松平定信が行った、棄捐令や囲米の制を特徴とする幕政改革は？", a: "かんせいのかいかく", display: "寛政の改革" },
+          { q: "1841年から老中水野忠邦が行った、株仲間の解散や人返し令を含む幕政改革は？", a: "てんぽうのかいかく", display: "天保の改革" },
+          { q: "1866年、坂本龍馬らの仲介で薩摩藩と長州藩が結んだ倒幕のための軍事同盟は？", a: "さっちょうどうめい", display: "薩長同盟" },
+          { q: "1877年、西郷隆盛を指導者として鹿児島県の不平士族が起こした最後で最大の内乱は？", a: "せいなんせんそう", display: "西南戦争" },
+          { q: "1895年、日清戦争の講和条約として伊藤博文と李鴻章の間で結ばれた条約は？", a: "しものせきじょうやく", display: "下関条約" },
+          { q: "1905年、アメリカのセオドア・ルーズベルトの仲介で結ばれた日露戦争の講和条約は？", a: "ポーツマスじょうやく", display: "ポーツマス条約" }
+        ],
+        3: [
+          { q: "806年、空海が唐から帰国して開いた真言宗の根本道場がある和歌山の霊場は？", a: "こうやさん", display: "高野山" },
+          { q: "1221年、後鳥羽上皇が鎌倉幕府打倒を掲げて挙兵したが敗北した戦乱は？", a: "じょうきゅうのらん", display: "承久の乱" },
+          { q: "1334年、後醍醐天皇が鎌倉幕府滅亡後に始めた天皇親政の政治は？", a: "けんむのしんせい", display: "建武の新政" },
+          { q: "1615年、江戸幕府が朝廷や公家の行動を統制するために制定した全17か条の法は？", a: "きんちゅうならびにくげしょはっと", display: "禁中並公家諸法度" },
+          { q: "1837年、元大坂町奉行所与力が天保の飢饉に苦しむ民衆のために起こした武装蜂起は？", a: "おおしおへいはちろうのらん", display: "大塩平八郎の乱" },
+          { q: "1874年、板垣退助らが政府に提出した、民撰議院の設立を求めた文書は？", a: "みんせんぎいんせつりつけんぱくしょ", display: "民撰議院設立建白書" },
+          { q: "1911年、小村寿太郎外相がアメリカとの間で達成した日本悲願の外交課題は？", a: "かんぜいじしゅけんのかいふく", display: "関税自主権の回復" },
+          { q: "663年、百済復興を支援した倭国軍が唐・新羅連合軍に大敗した朝鮮半島の戦いは？", a: "はくすきのえのたたかい", display: "白村江の戦い" },
+          { q: "866年、応天門の変を機に藤原良房が人臣として初めて就任した天皇補佐の役職は？", a: "せっしょう", display: "摂政" },
+          { q: "939年、関東で平将門が新皇と名乗り、瀬戸内海で藤原純友が反乱を起こした事件は？", a: "じょうへいてんぎょうのらん", display: "承平・天慶の乱" },
+          { q: "1156年、崇徳上皇と後白河天皇の対立から武士の力が政治に本格進出した戦乱は？", a: "ほうげんのらん", display: "保元の乱" },
+          { q: "1159年、平清盛が源義朝を破り平氏政権確立の決定打となった戦乱は？", a: "へいじのらん", display: "平治の乱" },
+          { q: "1404年から足利義満が倭寇と区別するため勘合符を用いて行った日明間の貿易は？", a: "かんごうぼうえき", display: "勘合貿易" },
+          { q: "1485年、山城国の国人や農民が守護大名畠山氏の軍勢を撤退させ自治を行った一揆は？", a: "やましろのくにいっき", display: "山城国一揆" },
+          { q: "1570年、織田信長・徳川家康連合軍が浅井長政・朝倉義景連合軍を破った滋賀の戦いは？", a: "あねがわのたたかい", display: "姉川の戦い" },
+          { q: "1615年、江戸幕府が豊臣秀頼と淀殿を滅ぼし戦国の世に終止符を打った戦いは？", a: "おおさかなつのじん", display: "大坂夏の陣" },
+          { q: "1774年、杉田玄白や前野良沢らがオランダ語医学書『ターヘル・アナトミア』を翻訳した書は？", a: "かいたいしんしょ", display: "解体新書" },
+          { q: "1860年、水戸藩の浪士らが桜田門外で大老井伊直弼を暗殺した事件は？", a: "さくらだもんがいのへん", display: "桜田門外の変" },
+          { q: "1894年、イギリス外相キンバリーと青木周蔵公使の間で調印された領事裁判権撤廃の条約は？", a: "にちえいつうしょうこうかいじょうやく", display: "日英通商航海条約" },
+          { q: "1918年、シベリア出兵を見越した米価高騰を背景に富山県魚津町から全国へ広がった騒動は？", a: "こめそうどう", display: "米騒動" }
+        ],
+        4: [
+          { q: "670年に作成された、日本最古の全国的な戸籍は？", a: "こうごねんじゃく", display: "庚午年籍" },
+          { q: "935年頃に紀貫之が土佐からの帰京の旅を仮名文で綴った日記文学は？", a: "とさにっき", display: "土佐日記" },
+          { q: "1185年、源義経が平氏を滅ぼした現在の山口県下関市沖の海戦は？", a: "だんのうらのたたかい", display: "壇ノ浦の戦い" },
+          { q: "1582年、豊臣秀吉が備中高松城から京へ大軍を驚異的速さで引き返させた行軍は？", a: "ちゅうごくおおがえし", display: "中国大返し" },
+          { q: "1787年、老中松平定信が朱子学以外の学問の講義・研究を禁じた法令は？", a: "かんせいいがくのきん", display: "寛政異学の禁" },
+          { q: "1894年、日清戦争開戦直前にアメリカとの間で調印された不平等条約改正条約は？", a: "にちべいつうしょうこうかいじょうやく", display: "日米通商航海条約" },
+          { q: "527年、筑紫国造磐井が新羅と結んで大和政権の朝鮮出兵を阻んだ反乱は？", a: "いわいのらん", display: "磐井の乱" },
+          { q: "723年、三代にわたる墾田の私有を認めた、墾田永年私財法の前身となった法令は？", a: "さんぜいっしんのほう", display: "三世一身法" },
+          { q: "842年、伴健岑や橘逸勢らが皇太子恒貞親王の擁立を企てたとされ排斥された事件は？", a: "じょうわのへん", display: "承和の変" },
+          { q: "1019年、女真族の海賊が対馬・壱岐・北部九州を襲撃し藤原隆家らが撃退した事件は？", a: "といのにゅうこう", display: "刀伊の入寇" },
+          { q: "1247年、執権北条時頼が有力御家人三浦泰村一族を滅ぼし北条氏独裁を固めた戦乱は？", a: "ほうじかっせん", display: "宝治合戦" },
+          { q: "1391年、室町幕府3代将軍足利義満が6分の1殿と呼ばれた山名氏清を討った戦乱は？", a: "めいとくのらん", display: "明徳の乱" },
+          { q: "1441年、赤松満祐が6代将軍足利義教を自邸に招いて暗殺した事件は？", a: "かきつのらん", display: "嘉吉の乱" },
+          { q: "1555年、毛利元就が陶晴賢を破り中国地方の覇権を握る契機となった広島の戦いは？", a: "いつくしまのたたかい", display: "厳島の戦い" },
+          { q: "1639年、ポルトガル船の来航を禁止し鎖国体制を完成させた5度目の法令の通称は？", a: "さこくれい", display: "鎖国令" },
+          { q: "1742年、徳川吉宗のもとで裁判の基準や刑罰を体系化した全103か条の法典は？", a: "くじかたおさだめがき", display: "公事方御定書" },
+          { q: "1825年、異国船を見かけ次第無条件で砲撃するよう命じた江戸幕府の法令は？", a: "いこくせんうちはらいれい", display: "異国船打払令" },
+          { q: "1839年、高野長英や渡辺崋山ら尚歯会のメンバーが幕府の対外政策批判で処罰された事件は？", a: "ばんしゃのごく", display: "蛮社の獄" },
+          { q: "1881年、開拓使官有物払下げ事件を機に大隈重信らが政府から追放された政変は？", a: "めいじじゅうよねんのせいへん", display: "明治十四年の政変" },
+          { q: "1928年、関東軍の河本大作らが奉天郊外で満洲軍閥の張作霖を爆殺した事件は？", a: "ちょうさくりんばくさつじけん", display: "張作霖爆殺事件" }
+        ]
+      },
+      world_history: {
+        1: [
+          { q: "14世紀頃からイタリアを中心に始まった、古代ギリシア・ローマ文化の復興運動は？", a: "ルネサンス", display: "ルネサンス" },
+          { q: "1517年、ルターが『九十五か条の論題』を発表して始まったキリスト教の革新運動は？", a: "しゅうきょうかいかく", display: "宗教改革" },
+          { q: "1789年7月14日、パリの民衆が政治犯収容所を襲撃して始まった市民革命は？", a: "フランスかくめい", display: "フランス革命" },
+          { q: "18世紀後半にイギリスで始まった、蒸気機関などの技術革新による社会変革は？", a: "さんぎょうかくめい", display: "産業革命" },
+          { q: "1914年6月、オーストリア皇太子夫妻が暗殺され第一次世界大戦のきっかけとなった事件は？", a: "サライェヴォじけん", display: "サライェヴォ事件" },
+          { q: "1929年10月24日、ニューヨークのウォール街での株価暴落から始まった世界的な経済危機は？", a: "せかいきょうこう", display: "世界恐慌" },
+          { q: "古代エジプトで王の墓として建設された巨大な四角錐状の建造物は？", a: "ピラミッド", display: "ピラミッド" },
+          { q: "紀元前221年、中国を史上初めて統一し「始皇帝」と名乗った人物の王朝は？", a: "しん", display: "秦" },
+          { q: "1492年、スペイン女王イサベルの支援を受けて大西洋を横断しアメリカ大陸に到達した人物は？", a: "コロンブス", display: "コロンブス" },
+          { q: "1776年7月4日、トーマス・ジェファソンらが起草して採択されたアメリカの文書は？", a: "アメリカどくりつせんげん", display: "アメリカ独立宣言" },
+          { q: "1804年に国民投票を経てフランス皇帝に即位したコルシカ島出身の軍人は？", a: "ナポレオン", display: "ナポレオン" },
+          { q: "1917年、レーニン率いるボリシェヴィキが臨時政府を倒して樹立した社会主義革命は？", a: "ロシアかくめい", display: "ロシア革命" },
+          { q: "1945年10月、第二次世界大戦後に国際平和維持のために発足した国際機関は？", a: "こくさいれんごう", display: "国際連合" },
+          { q: "1989年11月、冷戦終結の象徴として東西ドイツ市民によって破壊された壁は？", a: "ベルリンのかべ", display: "ベルリンの壁" },
+          { q: "古代中国で孔子によって説かれ、仁や礼を重んじた思想は？", a: "じゅきょう", display: "儒教" },
+          { q: "7世紀初頭にムハンマドが創始した、アッラーを唯一神とする世界宗教は？", a: "イスラームきょう", display: "イスラーム教" },
+          { q: "13世紀にチンギス・ハンが建国し、ユーラシア大陸にまたがる大帝国を築いた国は？", a: "モンゴルていこく", display: "モンゴル帝国" },
+          { q: "1498年、アフリカ南端の喜望峰を回ってインドのカリカットに到達したポルトガル人は？", a: "ヴァスコダガマ", display: "ヴァスコ・ダ・ガマ" },
+          { q: "1861年から1865年にかけて、奴隷制の是非などをめぐりアメリカ合衆国で起きた内戦は？", a: "なんぼくせんそう", display: "南北戦争" },
+          { q: "1949年10月1日、毛沢東が天安門広場で建国を宣言した国は？", a: "ちゅうかじんみんきょうわこく", display: "中華人民共和国" }
+        ],
+        2: [
+          { q: "1648年、三十年戦争の講和条約として締結され、主権国家体制の始まりとなった条約は？", a: "ウェストファリアじょうやく", display: "ウェストファリア条約" },
+          { q: "1688年、イギリスで議会がジェームズ2世を追放し、流血なしに成し遂げた革命は？", a: "めいよかくめい", display: "名誉革命" },
+          { q: "1814年から開催され、フランス革命後のヨーロッパ秩序を議論した国際会議は？", a: "ウィーンかいぎ", display: "ウィーン会議" },
+          { q: "1840年、清の林則徐によるアヘン没収を口実にイギリスが起こした戦争は？", a: "アヘンせんそう", display: "アヘン戦争" },
+          { q: "1919年、第一次世界大戦の講和条約としてドイツと連合国の間で結ばれた条約は？", a: "ヴェルサイユじょうやく", display: "ヴェルサイユ条約" },
+          { q: "1962年、ソ連がキューバにミサイル基地を建設したことで核戦争の危機となった事件は？", a: "キューバきき", display: "キューバ危機" },
+          { q: "古代メソポタミアでハンムラビ王が制定した「目には目を」で知られる法典は？", a: "ハンムラビほうてん", display: "ハンムラビ法典" },
+          { q: "紀元前27年、オクタウィアヌスが事実上の初代皇帝となり始まった古代ローマの体制は？", a: "げんしゅせい", display: "元首政" },
+          { q: "313年、ローマ皇帝コンスタンティヌスがキリスト教を公認した勅令は？", a: "ミラノちょくれい", display: "ミラノ勅令" },
+          { q: "1096年から聖地エルサレムの奪回を目指して西欧諸国が派遣した遠征軍は？", a: "じゅうじぐん", display: "十字軍" },
+          { q: "1555年、ドイツのルター派を公認し「領主の宗教がその領民の宗教」と定めた和議は？", a: "アウクスブルクのわぎ", display: "アウクスブルクの和議" },
+          { q: "1642年、イギリスで議会派と王党派が対立しクロムウェルらが活躍した革命は？", a: "ピューリタンかくめい", display: "ピューリタン革命" },
+          { q: "1789年8月、フランス国民議会が採択した自由・平等・国民主権を謳う宣言は？", a: "じんけんせんげん", display: "人権宣言" },
+          { q: "1851年、洪秀全が「滅満興漢」を掲げて清朝に対して起こした大規模な農民反乱は？", a: "たいへいてんごくのらん", display: "太平天国の乱" },
+          { q: "1871年、ビスマルクの指導のもとフランスを破って成立したドイツの国家体制は？", a: "ドイツていこく", display: "ドイツ帝国" },
+          { q: "1919年5月4日、ベルサイユ条約での山東権益譲渡に抗議して北京で起きた学生運動は？", a: "ごしうんどう", display: "五・四運動" },
+          { q: "1929年、ムッソリーニとローマ教皇庁の間で結ばれバチカン市国が独立した条約は？", a: "ラテラノじょうやく", display: "ラテラノ条約" },
+          { q: "1938年、英仏独伊の4か国首脳がドイツのズデーテン地方併合を容認した会議は？", a: "ミュンヘンかいだん", display: "ミュンヘン会談" },
+          { q: "1945年2月、米英ソの首脳が戦後処理やソ連の対日参戦を密約したクリミア半島の会議は？", a: "ヤルタかいだん", display: "ヤルタ会談" },
+          { q: "1949年、アメリカを中心に西側諸国が結成した集団防衛軍事同盟の略称は？", a: "ナトー", display: "NATO" }
+        ],
+        3: [
+          { q: "紀元前490年、アテネ軍がペルシア軍を破り、長距離走の語源となった戦いは？", a: "マラトンのたたかい", display: "マラトンの戦い" },
+          { q: "1077年、教皇グレゴリウス7世に破門された皇帝ハインリヒ4世が雪中で許しを請うた事件は？", a: "カノッサのくつじょく", display: "カノッサの屈辱" },
+          { q: "1215年、イギリスのジョン王が貴族の要求に屈して承認した大憲章は？", a: "マグナカルタ", display: "マグナ・カルタ" },
+          { q: "1598年、フランスのアンリ4世が発布し、ユグノーに信仰の自由を認めた勅令は？", a: "ナントのおうれい", display: "ナントの王令" },
+          { q: "1857年、インドの傭兵の反乱から始まりムガル帝国滅亡につながった民族運動は？", a: "インドだいはんらん", display: "インド大反乱" },
+          { q: "1955年、アジア・アフリカ29か国が集まり「平和十原則」を採択した会議は？", a: "バンドンかいぎ", display: "バンドン会議" },
+          { q: "紀元前480年、テミストクレス率いるアテネ海軍がペルシア艦隊を破った海戦は？", a: "サラミスのかいせん", display: "サラミスの海戦" },
+          { q: "紀元前202年、スキピオ率いるローマ軍がカルタゴのハンニバルを破った戦いは？", a: "ザマのたたかい", display: "ザマの戦い" },
+          { q: "325年、コンスタンティヌス帝が招集しアタナシウス派を正統と決定した宗教会議は？", a: "ニケーアこうかいぎ", display: "ニケーア公会議" },
+          { q: "751年、唐の軍隊とアッバース朝軍が中央アジアで衝突し製紙法が西伝した戦いは？", a: "タラスかはんのたたかい", display: "タラス河畔の戦い" },
+          { q: "843年、フランク王国の領土が3分割される決定がなされた条約は？", a: "ヴェルダンじょうやく", display: "ヴェルダン条約" },
+          { q: "1453年、オスマン帝国のメフメト2世によって滅ぼされた東ローマ帝国の首都は？", a: "コンスタンティノープル", display: "コンスタンティノープル" },
+          { q: "1571年、スペイン・教皇・ヴェネツィア連合艦隊がオスマン帝国艦隊を破った海戦は？", a: "レパントのかいせん", display: "レパントの海戦" },
+          { q: "1689年、イギリス議会が制定しウィリアム3世とメアリ2世が承認した立憲君主制の基礎法は？", a: "けんりのしょうてん", display: "権利の章典" },
+          { q: "1794年7月、ロベスピエールが処刑されジャコバン派独裁が終結したフランス革命の政変は？", a: "テルミドールのクーデタ", display: "テルミドールのクーデタ" },
+          { q: "1823年、アメリカ大統領がヨーロッパとの相互不干渉を宣言した外交方針は？", a: "モンローせんげん", display: "モンロー宣言" },
+          { q: "1842年、アヘン戦争の講和条約として清がイギリスに香港島を割譲した条約は？", a: "ナンキンじょうやく", display: "南京条約" },
+          { q: "1878年、ビスマルクの仲介で露土戦争後のバルカン半島秩序を再編した国際会議は？", a: "ベルリンかいぎ", display: "ベルリン会議" },
+          { q: "1916年、第一次世界大戦中に英仏軍とドイツ軍が戦車を初投入して戦った激戦は？", a: "ソンムのたたかい", display: "ソンムの戦い" },
+          { q: "1956年、エジプトのナセル大統領がスエズ運河の国有化を宣言して起きた戦争は？", a: "スエズせんそう", display: "スエズ戦争" }
+        ],
+        4: [
+          { q: "紀元前331年、アレクサンドロス大王がアケメネス朝ペルシアのダレイオス3世を破った戦いは？", a: "ガウガメラのたたかい", display: "ガウガメラの戦い" },
+          { q: "1356年、神聖ローマ皇帝カール4世が発布し、7人の選帝侯を定めた勅書は？", a: "きんいんちょくしょ", display: "金印勅書" },
+          { q: "1689年、清の康熙帝とロシアのピョートル1世の間で結ばれ、国境を定めた条約は？", a: "ネルチンスクじょうやく", display: "ネルチンスク条約" },
+          { q: "1898年、英仏両軍がアフリカ縦断政策と横断政策の衝突で一触即発となった事件は？", a: "ファショダじけん", display: "ファショダ事件" },
+          { q: "1925年、ドイツのラインラント非武装地帯の現状維持を約束した国際条約は？", a: "ロカルノじょうやく", display: "ロカルノ条約" },
+          { q: "紀元前479年、ギリシア連合軍がペルシア陸軍を破りペルシア戦争の勝利を決定づけた戦いは？", a: "プラタイアイのたたかい", display: "プラタイアイの戦い" },
+          { q: "紀元前31年、オクタウィアヌスがアントニウスとクレオパトラ連合軍を破った海戦は？", a: "アクティウムのかいせん", display: "アクティウムの海戦" },
+          { q: "451年、ローマ皇帝ウァレンティニアヌス3世が諸宗教の異端を排除するため招集した公会議は？", a: "カルケドンこうかいぎ", display: "カルケドン公会議" },
+          { q: "732年、フランク王国のカール・マルテルがウマイヤ朝軍の西欧侵入を阻止した戦いは？", a: "トゥールポワティエかんのたたかい", display: "トゥール・ポワティエ間の戦い" },
+          { q: "1122年、神聖ローマ皇帝ハインリヒ5世と教皇カリストゥス2世が聖職叙任権で妥協した協約は？", a: "ヴォルムスきょうやく", display: "ヴォルムス協約" },
+          { q: "1204年、第4回十字軍がヴェネツィアの商人に誘導されて一時的に建国した帝国は？", a: "ラテンていこく", display: "ラテン帝国" },
+          { q: "1414年から開催され、教会大分裂の収拾とフスの処刑を決定した宗教会議は？", a: "コンスタンツこうかいぎ", display: "コンスタンツ公会議" },
+          { q: "1529年、オスマン帝国のスレイマン1世が包囲したが攻略に失敗したハプスブルク家の都は？", a: "ウィーン", display: "ウィーン" },
+          { q: "1602年、オランダがアジア貿易独占のために設立した世界初の本格的株式会社は？", a: "オランダひがしインドがいしゃ", display: "オランダ東インド会社" },
+          { q: "1713年、スペイン継承戦争の講和条約として結ばれイギリスがジブラルタルを獲得した条約は？", a: "ユトレヒトじょうやく", display: "ユトレヒト条約" },
+          { q: "1799年11月9日、ナポレオンが総裁政府を倒して統領政府を樹立したクーデタは？", a: "ブリュメールじゅうはちにちのクーデタ", display: "ブリュメール18日のクーデタ" },
+          { q: "1856年、クリミア戦争の講和条約として黒海の中立化などが定められた条約は？", a: "パリじょうやく", display: "パリ条約" },
+          { q: "1866年、プロイセンがオーストリアを破りドイツ統一の主導権を握った戦争の決定戦は？", a: "サドワのたたかい", display: "サドワの戦い" },
+          { q: "1912年、第一次バルカン戦争でオスマン帝国に勝利した同盟の名称は？", a: "バルカンどうめい", display: "バルカン同盟" },
+          { q: "1936年、スペイン内戦でフランコ将軍率いる反乱軍を支援したドイツ空軍の部隊名は？", a: "コンドルぐんだん", display: "コンドル軍団" }
+        ]
+      }
+    };
+
+    function validateAndBuildQuestionBank() {
+      const validated = { english: {1:[],2:[],3:[],4:[]}, japanese_history: {1:[],2:[],3:[],4:[]}, world_history: {1:[],2:[],3:[],4:[]} };
+      for (const subject of Object.keys(RAW_QUESTION_BANK)) {
+        for (const diff of [1, 2, 3, 4]) {
+          RAW_QUESTION_BANK[subject][diff].forEach((item, idx) => {
+            if (!item.q || !item.a || item.a.length < 2) return;
+            if (subject === 'english' && !/^[a-z]+$/.test(item.a)) return;
+            if (subject !== 'english' && !/^[\u3041-\u3096\u30A1-\u30F6ー]+$/.test(item.a)) return;
+            validated[subject][diff].push({ ...item, id: `${subject}_${diff}_${idx}`, subject });
+          });
+        }
+      }
+      return validated;
+    }
+
+    const QUESTION_BANK = validateAndBuildQuestionBank();
+
+    // =========================================================================
+    // 2. バナー広告コンポーネント（Google AdSense 等差し替え用ヘルパー）
+    // =========================================================================
+    function renderAdBanner(slotName) {
+      return `
+        <div class="ad-banner-slot rounded-xl p-3 my-2 text-center" data-ad-slot="${slotName}">
+          <span class="text-[9px] tracking-widest uppercase text-amber-400/60 border border-amber-700/40 px-1.5 py-0.2 rounded mb-1">SPONSORED / AD SPACE</span>
+          <div class="text-xs text-amber-200/75 font-bold">
+            📚 大学受験生応援バナー広告枠（${slotName}）
+          </div>
+          <div class="text-[10px] text-amber-300/50 mt-0.5">
+            ※本番公開後、ここに Google AdSense 等の広告ユニットコードを挿入します
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. サウンドエンジン（Web Audio API）
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      tick: () => playTone(950, 'sine', 0.03, 0.04),
+      buzz: () => { playTone(587.33, 'sawtooth', 0.12, 0.2, 0); playTone(880, 'sawtooth', 0.25, 0.22, 0.08); },
+      charOk: () => playTone(1046.5, 'triangle', 0.09, 0.15),
+      correct: () => { playTone(659.25, 'triangle', 0.15, 0.2, 0); playTone(830.61, 'triangle', 0.15, 0.2, 0.1); playTone(1046.5, 'triangle', 0.35, 0.22, 0.2); },
+      wrong: () => { playTone(155, 'sawtooth', 0.25, 0.25, 0); playTone(130, 'sawtooth', 0.35, 0.25, 0.15); },
+      win: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', 0.28, 0.2, i * 0.11)); }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊 音ON' : '🔇 音OFF';
+    }
+
+    // =========================================================================
+    // 4. グローバル状態管理
+    // =========================================================================
+    const DIFFICULTY_META = {
+      1: { name: "初級", sub: "共通テスト基礎", cpuDelayMin: 3400, cpuDelayMax: 5200, cpuAcc: 0.72, color: "text-emerald-300" },
+      2: { name: "中級", sub: "MARCH・関関同立", cpuDelayMin: 2400, cpuDelayMax: 4000, cpuAcc: 0.80, color: "text-sky-300" },
+      3: { name: "上級", sub: "早慶・旧帝大", cpuDelayMin: 1600, cpuDelayMax: 3000, cpuAcc: 0.88, color: "text-amber-300" },
+      4: { name: "鬼", sub: "難関大・マニアック", cpuDelayMin: 1000, cpuDelayMax: 2100, cpuAcc: 0.94, color: "text-rose-400" }
+    };
+
+    const SUBJECT_META = {
+      english: { name: "英単語", icon: "📖", hint: "小文字アルファベット1文字ずつ選択" },
+      japanese_history: { name: "日本史", icon: "🏯", hint: "ひらがな・カタカナ1文字ずつ選択" },
+      world_history: { name: "世界史", icon: "🌍", hint: "ひらがな・カタカナ1文字ずつ選択" }
+    };
+
+    let state = {
+      nickname: localStorage.getItem('quiz_nickname') || '受験生' + Math.floor(100 + Math.random() * 900),
+      rating: parseInt(localStorage.getItem('quiz_rating') || '1500', 10),
+      selectedSubject: 'english',
+      selectedDifficulty: 1,
+      onlineTab: 'rank',
+      customQuestions: JSON.parse(localStorage.getItem('quiz_custom_questions') || '[]'),
+      seenQuestionIds: new Set(JSON.parse(localStorage.getItem('quiz_seen_ids') || '[]')),
+      tournamentPassUnlocked: false
+    };
+
+    function markQuestionAsSeen(qId) {
+      if (!qId) return;
+      state.seenQuestionIds.add(qId);
+      localStorage.setItem('quiz_seen_ids', JSON.stringify(Array.from(state.seenQuestionIds)));
+    }
+
+    function resetSeenHistoryForCategory(subject, difficulty) {
+      const prefix = `${subject}_${difficulty}_`;
+      for (const id of Array.from(state.seenQuestionIds)) {
+        if (id.startsWith(prefix)) state.seenQuestionIds.delete(id);
+      }
+      localStorage.setItem('quiz_seen_ids', JSON.stringify(Array.from(state.seenQuestionIds)));
+    }
+
+    function getRankTitle(rating) {
+      if (rating >= 1850) return "伝説の合格者";
+      if (rating >= 1700) return "赤本マスター";
+      if (rating >= 1600) return "偏差値70の猛者";
+      if (rating >= 1520) return "第一志望A判定";
+      return "見習い受験生";
+    }
+
+    function updateHeaderStatus() {
+      document.getElementById('header-rating').textContent = state.rating;
+      document.getElementById('header-rank-title').textContent = getRankTitle(state.rating);
+    }
+
+    // =========================================================================
+    // 5. ホーム画面レンダリング
+    // =========================================================================
+    function goHome() {
+      cleanupFirebaseListeners();
+      clearAllTimers();
+      renderHome();
+    }
+
+    function renderHome() {
+      updateHeaderStatus();
+      const totalInCat = QUESTION_BANK[state.selectedSubject][state.selectedDifficulty].length;
+      const seenInCat = QUESTION_BANK[state.selectedSubject][state.selectedDifficulty].filter(q => state.seenQuestionIds.has(q.id)).length;
+
+      const main = document.getElementById('main-view');
+      main.innerHTML = `
+        <div class="space-y-6 animate-pop">
+          <section class="classic-panel rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-amber-800/60">
+              <div>
+                <label class="block text-xs text-amber-300/90 mb-1">プレイヤー名（対戦相手に表示されます）</label>
+                <input id="input-nickname" type="text" maxlength="12" value="${escapeHtml(state.nickname)}"
+                  onchange="saveNickname(this.value)"
+                  class="bg-[#120c08] border border-amber-600/70 rounded-lg px-3.5 py-2 text-amber-100 font-bold focus:outline-none focus:border-amber-300 w-full sm:w-64" />
+              </div>
+              <div class="text-xs text-amber-200/80 bg-[#120c08]/80 px-3.5 py-2.5 rounded-lg border border-amber-800/50">
+                <div>🏆 勝利条件：<strong class="text-amber-300">7点先取</strong>（解答時間：<strong class="text-amber-300">20秒</strong>）</div>
+                <div>⚡ ルール：1文字ずつ4択早押し（誤答で<strong class="text-rose-400">-1点＆相手へ解答権移動</strong>）</div>
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <div class="text-xs tracking-wider text-amber-300 mb-2.5 font-bold">① 出題科目を選択</div>
+              <div class="grid grid-cols-3 gap-3">
+                ${Object.entries(SUBJECT_META).map(([key, meta]) => `
+                  <button onclick="selectSubject('${key}')"
+                    class="p-3 rounded-xl border-2 text-center transition ${
+                      state.selectedSubject === key
+                        ? 'bg-amber-900/60 border-amber-300 text-amber-100 shadow-lg'
+                        : 'bg-[#140e0a] border-amber-900/50 text-amber-300/70 hover:border-amber-600'
+                    }">
+                    <div class="text-2xl mb-1">${meta.icon}</div>
+                    <div class="font-title font-bold text-base sm:text-lg">${meta.name}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs tracking-wider text-amber-300 font-bold">② 難易度を選択（未出題問題を優先出題）</span>
+                <span class="text-[11px] text-amber-300/80">収録: ${totalInCat}問（学習済: ${seenInCat}/${totalInCat}問）</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                ${[1, 2, 3, 4].map(d => {
+                  const m = DIFFICULTY_META[d];
+                  const active = state.selectedDifficulty === d;
+                  return `
+                    <button onclick="selectDifficulty(${d})"
+                      class="p-3 rounded-xl border-2 text-left transition ${
+                        active
+                          ? 'bg-amber-900/60 border-amber-300 shadow-lg'
+                          : 'bg-[#140e0a] border-amber-900/50 hover:border-amber-600'
+                      }">
+                      <div class="font-title font-black text-lg ${m.color}">${m.name}</div>
+                      <div class="text-[11px] text-amber-200/80 mt-0.5">${m.sub}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- メイン対戦モード -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <section class="classic-panel rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-900/80 border border-rose-500/50 text-rose-200 font-bold">ONLINE 1vs1</span>
+                  <span class="text-xs text-amber-300/80">リアルタイム通信対戦</span>
+                </div>
+                <h2 class="font-title font-black text-xl text-amber-100 mb-3">オンライン早押し対戦</h2>
+
+                <div class="grid grid-cols-2 bg-[#120c08] p-1 rounded-lg border border-amber-800/60 mb-4 text-xs font-bold">
+                  <button onclick="switchOnlineTab('rank')" class="py-2 rounded-md transition ${state.onlineTab === 'rank' ? 'bg-amber-700 text-white' : 'text-amber-300/70'}">
+                    ⚔️ ランダムランク戦
+                  </button>
+                  <button onclick="switchOnlineTab('room')" class="py-2 rounded-md transition ${state.onlineTab === 'room' ? 'bg-amber-700 text-white' : 'text-amber-300/70'}">
+                    🔑 ルーム番号対戦
+                  </button>
+                </div>
+
+                ${state.onlineTab === 'rank' ? `
+                  <p class="text-xs text-amber-200/80 leading-relaxed mb-4">
+                    同じ科目・難易度で待機中の全国の受験生とリアルタイムマッチング！勝敗に応じて公式レートが変動します。
+                  </p>
+                ` : `
+                  <div class="space-y-2.5 mb-4">
+                    <div class="flex gap-2">
+                      <input id="join-room-code" type="text" maxlength="6" placeholder="6桁の番号を入力"
+                        class="bg-[#120c08] border border-amber-600/70 rounded-lg px-3 py-2 text-center font-cinzel tracking-widest text-amber-100 w-full focus:outline-none" />
+                      <button onclick="joinRealFirebaseRoom()" class="px-4 py-2 rounded-lg bg-amber-800 hover:bg-amber-700 text-amber-100 font-bold text-sm shrink-0">
+                        参加
+                      </button>
+                    </div>
+                  </div>
+                `}
+              </div>
+
+              ${state.onlineTab === 'rank' ? `
+                <button onclick="startRealRankMatchmaking()" class="gold-btn w-full py-3.5 rounded-xl font-title font-black text-lg tracking-wider">
+                  ⚔️ 対戦相手を探す（ランク戦）
+                </button>
+              ` : `
+                <button onclick="createRealFirebaseRoom()" class="gold-btn w-full py-3.5 rounded-xl font-title font-black text-lg tracking-wider">
+                  🔑 対戦ルームを発行する
+                </button>
+              `}
+            </section>
+
+            <section class="classic-panel rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-500/50 text-emerald-200 font-bold">SOLO PRACTICE</span>
+                  <span class="text-xs text-amber-300/80">待ち時間ゼロ・即開始</span>
+                </div>
+                <h2 class="font-title font-black text-xl text-amber-100 mb-3">コンピューター特訓対戦</h2>
+                <p class="text-xs text-amber-200/80 leading-relaxed mb-4">
+                  選択中の難易度（<strong class="text-amber-300">${DIFFICULTY_META[state.selectedDifficulty].name}</strong>）に応じた早押しAIと7点先取で勝負！未出題の新しい問題を優先して出題します。
+                </p>
+              </div>
+
+              <button onclick="startCpuBattle(false)" class="gold-btn w-full py-3.5 rounded-xl font-title font-black text-lg tracking-wider">
+                🤖 コンピューターと対戦開始
+              </button>
+            </section>
+          </div>
+
+          <!-- サブ機能：自作問題作成 & クイズ大会開催 -->
+          <section class="classic-panel rounded-2xl p-5">
+            <div class="text-xs tracking-wider text-amber-300 font-bold mb-3">◆ サブ機能・オリジナル企画モード</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-[#140e0a] border border-amber-800/60 rounded-xl p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-title font-bold text-base text-amber-100">✍️ オリジナル問題作成</h3>
+                    <span class="text-xs text-amber-400">登録数: ${state.customQuestions.length}問</span>
+                  </div>
+                  <p class="text-xs text-amber-200/75 mt-1.5 mb-3">
+                    自分だけの英単語・歴史問題を作成して保存。作った問題でテスト対戦や大会開催ができます。
+                  </p>
+                </div>
+                <button onclick="openCustomCreatorModal()" class="w-full py-2.5 rounded-lg border border-amber-500/70 text-amber-200 hover:bg-amber-900/40 font-bold text-sm transition">
+                  問題を作成・管理する
+                </button>
+              </div>
+
+              <div class="bg-[#140e0a] border border-amber-800/60 rounded-xl p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-title font-bold text-base text-amber-100">👑 クイズ大会を開催（最大8人）</h3>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">主催者機能</span>
+                  </div>
+                  <p class="text-xs text-amber-200/75 mt-1.5 mb-3">
+                    最大8人同時早押しバトルロワイヤル大会を開催！既存問題や自作問題で友達・フォロワーと競えます。
+                  </p>
+                </div>
+                <button onclick="openTournamentModal()" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-amber-800 to-amber-700 hover:from-amber-700 hover:to-amber-600 text-amber-100 font-bold text-sm transition shadow">
+                  大会ルームを作成する
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- バナー広告枠①：ホーム画面最下部 -->
+          ${renderAdBanner('HOME_BOTTOM_BANNER')}
+        </div>
+      `;
+    }
+
+    function saveNickname(val) {
+      const trimmed = val.trim();
+      if (trimmed) {
+        state.nickname = trimmed;
+        localStorage.setItem('quiz_nickname', trimmed);
+      }
+    }
+
+    function selectSubject(subj) { state.selectedSubject = subj; renderHome(); }
+    function selectDifficulty(diff) { state.selectedDifficulty = diff; renderHome(); }
+    function switchOnlineTab(tab) { state.onlineTab = tab; renderHome(); }
+
+    // =========================================================================
+    // 6. 本物のFirebaseリアルタイムマッチング＆ルーム対戦システム
+    // =========================================================================
+    let matchmakingTimer = null;
+    let activeQueueRef = null;
+    let activeRoomRef = null;
+
+    function cleanupFirebaseListeners() {
+      if (activeQueueRef) {
+        activeQueueRef.off();
+        activeQueueRef.remove().catch(() => {});
+        activeQueueRef = null;
+      }
+      if (activeRoomRef) {
+        activeRoomRef.off();
+        activeRoomRef = null;
+      }
+    }
+
+    async function startRealRankMatchmaking() {
+      cleanupFirebaseListeners();
+      clearAllTimers();
+
+      const subj = state.selectedSubject;
+      const diff = state.selectedDifficulty;
+      const subjName = SUBJECT_META[subj].name;
+      const diffName = DIFFICULTY_META[diff].name;
+
+      const main = document.getElementById('main-view');
+      main.innerHTML = `
+        <div class="space-y-4 max-w-lg mx-auto my-6 animate-pop">
+          <div class="classic-panel rounded-2xl p-7 text-center">
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-900/70 border border-amber-500/50 text-xs text-amber-200 mb-4">
+              Firebase リアルタイムランクマッチ検索中
+            </div>
+            <h2 class="font-title font-black text-2xl text-amber-100 mb-2">全国の対戦相手を探しています...</h2>
+            <p class="text-sm text-amber-300 mb-5">科目：${subjName} ／ 難易度：${diffName}</p>
+
+            <div class="flex justify-center items-center gap-3 my-5">
+              <div class="w-4 h-4 rounded-full bg-amber-400 animate-bounce"></div>
+              <div class="w-4 h-4 rounded-full bg-amber-400 animate-bounce" style="animation-delay: 0.15s"></div>
+              <div class="w-4 h-4 rounded-full bg-amber-400 animate-bounce" style="animation-delay: 0.3s"></div>
+            </div>
+
+            <div class="space-y-3 mt-6">
+              <button onclick="startSimulatedRankBattle()" class="gold-btn w-full py-3 rounded-xl font-title font-bold text-base">
+                ⚡ 待たずに擬似プレイヤーとランク戦開始
+              </button>
+              <button onclick="goHome()" class="w-full py-2.5 rounded-xl border border-amber-700/60 text-amber-300 hover:bg-amber-950/60 text-sm">
+                キャンセルして戻る
+              </button>
+            </div>
+          </div>
+
+          <!-- バナー広告枠②：マッチング待機画面 -->
+          ${renderAdBanner('MATCHMAKING_WAIT_BANNER')}
+        </div>
+      `;
+
+      if (!db || !isFirebaseReady) {
+        matchmakingTimer = setTimeout(() => startSimulatedRankBattle(), 5000);
+        return;
+      }
+
+      const queuePath = `matchmaking/${subj}_${diff}`;
+      const queueListRef = db.ref(queuePath);
+
+      try {
+        const snapshot = await queueListRef.once('value');
+        const entries = snapshot.val() || {};
+        const now = Date.now();
+        // 30秒以内に登録された他プレイヤーを探す
+        const opponentEntry = Object.entries(entries).find(([key, val]) =>
+          val && val.clientId !== MY_CLIENT_ID && (now - val.createdAt) < 30000
+        );
+
+        if (opponentEntry) {
+          const [oppKey, oppData] = opponentEntry;
+          const roomId = 'R' + Math.floor(100000 + Math.random() * 900000);
+          const deck = buildSmartNonRepeatingDeck(subj, diff, false).slice(0, 25);
+
+          // ルーム作成（ゲスト側がルームを初期化して待機者のノードにroomIdを書き込む）
+          await db.ref(`rooms/${roomId}`).set({
+            roomId,
+            isRanked: true,
+            subject: subj,
+            difficulty: diff,
+            deck,
+            qIndex: 0,
+            status: 'playing',
+            buzzedBy: '',
+            lockedOut: {},
+            typedAnswer: '',
+            roundResult: null,
+            p1: { clientId: oppData.clientId, name: oppData.name, rating: oppData.rating, score: 0 },
+            p2: { clientId: MY_CLIENT_ID, name: state.nickname, rating: state.rating, score: 0 },
+            updatedAt: firebase.database.ServerValue.TIMESTAMP
+          });
+
+          await db.ref(`${queuePath}/${oppKey}`).update({ matchedRoomId: roomId });
+          enterOnlineRoom(roomId, 'p2');
+        } else {
+          // 自分が待機列に入る
+          const myEntryRef = queueListRef.push();
+          activeQueueRef = myEntryRef;
+          await myEntryRef.set({
+            clientId: MY_CLIENT_ID,
+            name: state.nickname,
+            rating: state.rating,
+            createdAt: firebase.database.ServerValue.TIMESTAMP,
+            matchedRoomId: ''
+          });
+          myEntryRef.onDisconnect().remove();
+
+          myEntryRef.on('value', (snap) => {
+            const data = snap.val();
+            if (data && data.matchedRoomId) {
+              const roomId = data.matchedRoomId;
+              myEntryRef.off();
+              myEntryRef.remove().catch(() => {});
+              activeQueueRef = null;
+              enterOnlineRoom(roomId, 'p1');
+            }
+          });
+        }
+      } catch (e) {
+        console.warn("マッチング通信エラー:", e);
+      }
+    }
+
+    async function createRealFirebaseRoom() {
+      cleanupFirebaseListeners();
+      clearAllTimers();
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const subj = state.selectedSubject;
+      const diff = state.selectedDifficulty;
+      const deck = buildSmartNonRepeatingDeck(subj, diff, false).slice(0, 25);
+
+      if (db && isFirebaseReady) {
+        await db.ref(`rooms/${code}`).set({
+          roomId: code,
+          isRanked: false,
+          subject: subj,
+          difficulty: diff,
+          deck,
+          qIndex: 0,
+          status: 'waiting',
+          buzzedBy: '',
+          lockedOut: {},
+          typedAnswer: '',
+          roundResult: null,
+          p1: { clientId: MY_CLIENT_ID, name: state.nickname, rating: state.rating, score: 0 },
+          p2: null,
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+
+      const main = document.getElementById('main-view');
+      main.innerHTML = `
+        <div class="classic-panel rounded-2xl p-8 text-center max-w-lg mx-auto my-8 animate-pop">
+          <div class="text-xs text-amber-300 mb-2">オンライン対戦ルーム発行完了</div>
+          <h2 class="font-title font-black text-2xl text-amber-100 mb-4">ルーム番号を友達に伝えてください</h2>
+
+          <div class="bg-[#120c08] border-2 border-amber-400 rounded-xl py-4 px-6 my-4">
+            <div class="text-xs text-amber-300/80 mb-1">ROOM CODE</div>
+            <div class="font-cinzel font-black text-4xl tracking-[0.25em] text-amber-300">${code}</div>
+          </div>
+
+          <p class="text-xs text-amber-200/80 mb-5">
+            相手の参加をリアルタイム待機中...（友達が同じ番号を入力すると自動でバトル開始！）
+          </p>
+
+          <div class="space-y-3">
+            <button onclick="startCpuBattle(false, 'ゲスト受験生(模擬)', 1500)" class="gold-btn w-full py-3 rounded-xl font-title font-bold text-base">
+              ▶ 1人でテスト対戦を開始する（模擬相手）
+            </button>
+            <button onclick="goHome()" class="w-full py-2.5 rounded-xl border border-amber-700/60 text-amber-300 text-sm">
+              キャンセルして戻る
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (db && isFirebaseReady) {
+        const roomRef = db.ref(`rooms/${code}`);
+        activeRoomRef = roomRef;
+        roomRef.on('value', (snap) => {
+          const room = snap.val();
+          if (room && room.status === 'playing' && room.p2) {
+            roomRef.off();
+            activeRoomRef = null;
+            enterOnlineRoom(code, 'p1');
+          }
+        });
+      }
+    }
+
+    async function joinRealFirebaseRoom() {
+      const code = document.getElementById('join-room-code').value.trim();
+      if (code.length < 4) { alert("ルーム番号（6桁）を入力してください。"); return; }
+
+      if (!db || !isFirebaseReady) {
+        startCpuBattle(false, `ルーム#${code}の対戦相手`, 1500);
+        return;
+      }
+
+      const roomRef = db.ref(`rooms/${code}`);
+      const snap = await roomRef.once('value');
+      const room = snap.val();
+
+      if (!room) {
+        alert("指定されたルーム番号が見つかりません。番号を確認してください。");
+        return;
+      }
+      if (room.status !== 'waiting' || room.p2) {
+        alert("このルームはすでに対戦中か満員です。");
+        return;
+      }
+
+      await roomRef.update({
+        status: 'playing',
+        p2: { clientId: MY_CLIENT_ID, name: state.nickname, rating: state.rating, score: 0 },
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+
+      enterOnlineRoom(code, 'p2');
+    }
+
+    function startSimulatedRankBattle() {
+      cleanupFirebaseListeners();
+      clearTimeout(matchmakingTimer);
+      const rivalNames = ["早稲田志望K", "国立理系マン", "世界史オタク", "MARCH絶対合格", "赤本周回勢", "共通テスト9割狙い"];
+      const rivalName = rivalNames[Math.floor(Math.random() * rivalNames.length)];
+      const rivalRating = state.rating + Math.floor(Math.random() * 140) - 70;
+      startCpuBattle(true, rivalName, rivalRating);
+    }
+
+    // =========================================================================
+    // 7. オンラインリアルタイム対人戦コントローラー
+    // =========================================================================
+    function enterOnlineRoom(roomId, myRole) {
+      cleanupFirebaseListeners();
+      clearAllTimers();
+      initAudio();
+
+      const oppRole = myRole === 'p1' ? 'p2' : 'p1';
+      const roomRef = db.ref(`rooms/${roomId}`);
+      activeRoomRef = roomRef;
+
+      let lastRenderedQIndex = -1;
+      let lastBuzzedBy = '';
+      let lastRoundResultKey = '';
+
+      roomRef.on('value', (snap) => {
+        const room = snap.val();
+        if (!room) return;
+
+        const me = room[myRole];
+        const opp = room[oppRole] || { name: '対戦相手', rating: 1500, score: 0 };
+
+        // 初回または問題切り替え時にローカルのgameオブジェクト同期
+        if (!game || game.roomId !== roomId) {
+          game = {
+            mode: 'online',
+            roomId,
+            myRole,
+            oppRole,
+            isRanked: !!room.isRanked,
+            subject: room.subject,
+            difficulty: room.difficulty,
+            deck: room.deck,
+            qIndex: room.qIndex,
+            playerScore: me.score,
+            oppScore: opp.score,
+            oppName: opp.name,
+            oppRating: opp.rating,
+            phase: 'reading',
+            revealedChars: 0,
+            playerLockedOut: false,
+            oppLockedOut: false,
+            typedAnswer: '',
+            timeLeft: ANSWER_TIME_LIMIT,
+            buzzStartTime: 0,
+            responseTimes: [],
+            history: []
+          };
+          renderBattleArena();
+        }
+
+        game.qIndex = room.qIndex;
+        game.playerScore = me.score;
+        game.oppScore = opp.score;
+        game.oppName = opp.name;
+        game.oppRating = opp.rating;
+        game.playerLockedOut = !!(room.lockedOut && room.lockedOut[myRole]);
+        game.oppLockedOut = !!(room.lockedOut && room.lockedOut[oppRole]);
+        updateScoreBoard();
+
+        // 勝敗決着チェック
+        if (me.score >= TARGET_SCORE || opp.score >= TARGET_SCORE || room.status === 'finished') {
+          cleanupFirebaseListeners();
+          finishMatch();
+          return;
+        }
+
+        // 新しい問題が始まった場合
+        if (room.qIndex !== lastRenderedQIndex) {
+          lastRenderedQIndex = room.qIndex;
+          lastBuzzedBy = '';
+          lastRoundResultKey = '';
+          startOnlineQuestionLocally(room);
+        }
+
+        // 誰かが早押しした場合の同期
+        if (room.buzzedBy && room.buzzedBy !== lastBuzzedBy) {
+          lastBuzzedBy = room.buzzedBy;
+          clearInterval(typewriterInterval);
+          SFX.buzz();
+
+          if (room.buzzedBy === myRole) {
+            game.phase = 'answering_player';
+            game.typedAnswer = '';
+            game.timeLeft = ANSWER_TIME_LIMIT;
+            game.buzzStartTime = performance.now();
+
+            const badge = document.getElementById('phase-status-badge');
+            badge.textContent = '🔴 あなたの解答権！';
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-rose-700 text-white animate-pulse';
+            document.getElementById('answering-who-label').textContent = 'あなたの解答（1文字ずつ4択から選択）';
+            document.getElementById('answer-slots-area').classList.remove('hidden');
+
+            renderAnswerSlots();
+            renderFourChoiceTiles();
+            startAnswerCountdown('player');
+          } else {
+            game.phase = 'answering_opp';
+            game.typedAnswer = room.typedAnswer || '';
+            const badge = document.getElementById('phase-status-badge');
+            badge.textContent = `🔵 ${opp.name} が早押し！`;
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-sky-800 text-white';
+            document.getElementById('answering-who-label').textContent = `${opp.name} が解答入力中...`;
+            document.getElementById('timer-label').textContent = '相手入力中';
+            document.getElementById('answer-slots-area').classList.remove('hidden');
+            renderAnswerSlots();
+            document.getElementById('control-area').innerHTML = `
+              <div class="text-center">
+                <div class="text-lg font-title font-bold text-sky-300 mb-2">${escapeHtml(opp.name)} が解答しています...</div>
+                <div class="text-xs text-amber-300/80">相手が文字を間違えると、あなたに解答チャンスが回ってきます！</div>
+              </div>
+            `;
+          }
+        }
+
+        // 相手が1文字ずつ入力中のリアルタイム反映
+        if (room.buzzedBy === oppRole && game.phase === 'answering_opp') {
+          game.typedAnswer = room.typedAnswer || '';
+          renderAnswerSlots();
+        }
+
+        // お手つきによる解答権リセット（buzzedByが空に戻った場合）
+        if (!room.buzzedBy && lastBuzzedBy !== '' && !room.roundResult) {
+          lastBuzzedBy = '';
+          clearInterval(answerTimerInterval);
+          document.getElementById('phase-status-badge').textContent = '解答チャンス移動！早押しボタンを押せ！';
+          document.getElementById('phase-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-emerald-700 text-white';
+          resumeOnlineReading(room);
+        }
+
+        // ラウンド結果（正解 or 両者不正解）表示
+        if (room.roundResult && room.roundResult.key !== lastRoundResultKey) {
+          lastRoundResultKey = room.roundResult.key;
+          clearInterval(typewriterInterval);
+          clearInterval(answerTimerInterval);
+          game.phase = 'round_end';
+
+          const currentQ = game.deck[room.qIndex % game.deck.length];
+          document.getElementById('question-text').textContent = currentQ.q;
+          game.history.push({ q: currentQ.q, display: currentQ.display, result: room.roundResult.summary });
+
+          if (room.roundResult.winner === myRole) SFX.correct();
+          else SFX.wrong();
+
+          document.getElementById('control-area').innerHTML = `
+            <div class="text-center animate-pop">
+              <div class="text-xl sm:text-2xl font-title font-black text-amber-300 mb-1">${escapeHtml(room.roundResult.banner)}</div>
+              <div class="text-sm text-amber-100">答え：<strong class="text-amber-300">${escapeHtml(currentQ.display)}</strong></div>
+            </div>
+          `;
+        }
+      });
+    }
+
+    function startOnlineQuestionLocally(room) {
+      clearInterval(typewriterInterval);
+      clearInterval(answerTimerInterval);
+
+      const currentQ = game.deck[room.qIndex % game.deck.length];
+      markQuestionAsSeen(currentQ.id);
+
+      game.phase = 'reading';
+      game.revealedChars = 0;
+      game.typedAnswer = '';
+
+      document.getElementById('q-number-label').textContent = `第 ${room.qIndex + 1} 問 ／ 7点先取`;
+      document.getElementById('phase-status-badge').textContent = '問題表示中！わかったら早押し！';
+      document.getElementById('phase-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-100';
+      document.getElementById('question-text').textContent = '';
+      document.getElementById('answer-slots-area').classList.add('hidden');
+
+      resumeOnlineReading(room);
+    }
+
+    function resumeOnlineReading(room) {
+      const currentQ = game.deck[room.qIndex % game.deck.length];
+      game.phase = 'reading';
+      document.getElementById('answer-slots-area').classList.add('hidden');
+      renderBuzzerControl();
+
+      clearInterval(typewriterInterval);
+      typewriterInterval = setInterval(() => {
+        if (game.revealedChars < currentQ.q.length) {
+          game.revealedChars++;
+          document.getElementById('question-text').textContent = currentQ.q.slice(0, game.revealedChars);
+          if (game.revealedChars % 2 === 1) SFX.tick();
+        } else {
+          clearInterval(typewriterInterval);
+        }
+      }, 75);
+    }
+
+    // =========================================================================
+    // 8. コアゲームエンジン（CPU戦 & オンライン共通UI・操作処理）
+    // =========================================================================
+    const ANSWER_TIME_LIMIT = 20.0;
+    const TARGET_SCORE = 7;
+
+    let game = null;
+    let typewriterInterval = null;
+    let cpuBuzzTimeout = null;
+    let cpuAnswerInterval = null;
+    let answerTimerInterval = null;
+
+    function clearAllTimers() {
+      clearTimeout(matchmakingTimer);
+      clearInterval(typewriterInterval);
+      clearTimeout(cpuBuzzTimeout);
+      clearInterval(cpuAnswerInterval);
+      clearInterval(answerTimerInterval);
+    }
+
+    function buildSmartNonRepeatingDeck(subject, difficulty, useCustomOnly = false) {
+      let pool = [];
+      if (useCustomOnly && state.customQuestions.length > 0) {
+        pool = state.customQuestions.map((c, idx) => ({
+          id: `custom_${idx}_${c.a}`,
+          q: c.q,
+          a: c.a,
+          display: `${c.a} (自作問題)`,
+          subject: c.subject || 'japanese_history'
+        }));
+      } else {
+        const base = QUESTION_BANK[subject][difficulty] || QUESTION_BANK[subject][1];
+        pool = [...base];
+        const matchingCustom = state.customQuestions.filter(c => c.subject === subject);
+        matchingCustom.forEach((c, idx) => {
+          pool.push({ id: `custom_${idx}_${c.a}`, q: c.q, a: c.a, display: `${c.a} (自作)`, subject });
+        });
+      }
+
+      let unseen = pool.filter(item => !state.seenQuestionIds.has(item.id)).sort(() => Math.random() - 0.5);
+      let seen = pool.filter(item => state.seenQuestionIds.has(item.id)).sort(() => Math.random() - 0.5);
+
+      if (unseen.length < 5 && !useCustomOnly) {
+        resetSeenHistoryForCategory(subject, difficulty);
+        unseen = [...pool].sort(() => Math.random() - 0.5);
+        seen = [];
+      }
+
+      const uniqueDeck = [...unseen, ...seen];
+      const secondLap = [...pool].sort(() => Math.random() - 0.5);
+      if (secondLap.length > 1 && uniqueDeck.length > 0 && secondLap[0].id === uniqueDeck[uniqueDeck.length - 1].id) {
+        secondLap.push(secondLap.shift());
+      }
+      return [...uniqueDeck, ...secondLap];
+    }
+
+    function startCpuBattle(isRanked, opponentName = null, opponentRating = null, useCustomOnly = false) {
+      cleanupFirebaseListeners();
+      clearAllTimers();
+      initAudio();
+
+      const diffMeta = DIFFICULTY_META[state.selectedDifficulty];
+      const deck = buildSmartNonRepeatingDeck(state.selectedSubject, state.selectedDifficulty, useCustomOnly);
+
+      game = {
+        mode: isRanked ? 'rank' : 'cpu',
+        isRanked,
+        subject: state.selectedSubject,
+        difficulty: state.selectedDifficulty,
+        deck,
+        qIndex: 0,
+        playerScore: 0,
+        oppScore: 0,
+        oppName: opponentName || `早押しAI【${diffMeta.name}】`,
+        oppRating: opponentRating || (1350 + state.selectedDifficulty * 120),
+        phase: 'reading',
+        revealedChars: 0,
+        playerLockedOut: false,
+        oppLockedOut: false,
+        typedAnswer: '',
+        timeLeft: ANSWER_TIME_LIMIT,
+        buzzStartTime: 0,
+        responseTimes: [],
+        history: []
+      };
+
+      renderBattleArena();
+      startNextQuestion();
+    }
+
+    function renderBattleArena() {
+      const main = document.getElementById('main-view');
+      main.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="classic-panel rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex-1 bg-[#140e0a] border border-amber-600/60 rounded-xl p-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm sm:text-base text-amber-100 truncate">${escapeHtml(state.nickname)}</span>
+                  <span class="text-xs text-amber-400">R:${state.rating}</span>
+                </div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <div id="player-dots" class="flex gap-1"></div>
+                  <div class="font-cinzel font-black text-2xl sm:text-3xl text-amber-300"><span id="player-score">0</span><span class="text-xs text-amber-400/70">/7</span></div>
+                </div>
+              </div>
+
+              <div class="font-cinzel font-black text-amber-500 text-lg px-1">VS</div>
+
+              <div class="flex-1 bg-[#140e0a] border border-rose-700/60 rounded-xl p-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm sm:text-base text-rose-200 truncate">${escapeHtml(game.oppName)}</span>
+                  <span class="text-xs text-rose-400">R:${game.oppRating}</span>
+                </div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <div id="opp-dots" class="flex gap-1"></div>
+                  <div class="font-cinzel font-black text-2xl sm:text-3xl text-rose-400"><span id="opp-score">0</span><span class="text-xs text-rose-400/70">/7</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="question-box" class="parchment-card rounded-2xl p-5 sm:p-7 min-h-[165px] flex flex-col justify-between relative">
+            <div class="flex items-center justify-between text-xs font-bold text-amber-900/80 mb-2">
+              <span id="q-number-label">第 1 問</span>
+              <span id="phase-status-badge" class="px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-100">問題読み上げ中...</span>
+            </div>
+
+            <div id="question-text" class="font-title font-bold text-xl sm:text-2xl leading-relaxed tracking-wide min-h-[4.5rem]"></div>
+
+            <div id="answer-slots-area" class="mt-4 pt-3 border-t border-amber-800/25 hidden">
+              <div class="flex items-center justify-between text-xs font-bold text-amber-900 mb-2">
+                <span id="answering-who-label">あなたの解答入力</span>
+                <span id="timer-label" class="text-rose-700 font-cinzel text-base">20.0s</span>
+              </div>
+              <div id="answer-slots" class="flex flex-wrap gap-1.5 justify-center"></div>
+            </div>
+          </div>
+
+          <div id="control-area" class="classic-panel rounded-2xl p-5 min-h-[210px] flex flex-col items-center justify-center"></div>
+
+          <div class="text-right">
+            <button onclick="if(confirm('対戦を中断してホームに戻りますか？')) goHome()" class="text-xs text-amber-400/70 hover:text-amber-200 underline">
+              対戦を中断する
+            </button>
+          </div>
+        </div>
+      `;
+      updateScoreBoard();
+    }
+
+    function updateScoreBoard() {
+      document.getElementById('player-score').textContent = game.playerScore;
+      document.getElementById('opp-score').textContent = game.oppScore;
+
+      const pDots = document.getElementById('player-dots');
+      const oDots = document.getElementById('opp-dots');
+      pDots.innerHTML = Array.from({ length: TARGET_SCORE }, (_, i) =>
+        `<span class="w-2.5 h-2.5 rounded-full ${i < game.playerScore ? 'bg-amber-400 shadow-[0_0_6px_#fbbf24]' : 'bg-amber-950 border border-amber-800'}"></span>`
+      ).join('');
+      oDots.innerHTML = Array.from({ length: TARGET_SCORE }, (_, i) =>
+        `<span class="w-2.5 h-2.5 rounded-full ${i < game.oppScore ? 'bg-rose-500 shadow-[0_0_6px_#f43f5e]' : 'bg-rose-950 border border-rose-900'}"></span>`
+      ).join('');
+    }
+
+    function startNextQuestion() {
+      clearAllTimers();
+      if (game.playerScore >= TARGET_SCORE || game.oppScore >= TARGET_SCORE) {
+        finishMatch();
+        return;
+      }
+
+      const currentQ = game.deck[game.qIndex % game.deck.length];
+      markQuestionAsSeen(currentQ.id);
+
+      game.phase = 'reading';
+      game.revealedChars = 0;
+      game.playerLockedOut = false;
+      game.oppLockedOut = false;
+      game.typedAnswer = '';
+
+      document.getElementById('q-number-label').textContent = `第 ${game.qIndex + 1} 問 ／ 7点先取`;
+      document.getElementById('phase-status-badge').textContent = '問題表示中！わかったら早押し！';
+      document.getElementById('phase-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-100';
+      document.getElementById('question-text').textContent = '';
+      document.getElementById('answer-slots-area').classList.add('hidden');
+
+      renderBuzzerControl();
+      resumeReadingAndCpuTimer();
+    }
+
+    function resumeReadingAndCpuTimer() {
+      const currentQ = game.deck[game.qIndex % game.deck.length];
+      game.phase = 'reading';
+      document.getElementById('answer-slots-area').classList.add('hidden');
+      renderBuzzerControl();
+
+      typewriterInterval = setInterval(() => {
+        if (game.revealedChars < currentQ.q.length) {
+          game.revealedChars++;
+          document.getElementById('question-text').textContent = currentQ.q.slice(0, game.revealedChars);
+          if (game.revealedChars % 2 === 1) SFX.tick();
+        } else {
+          clearInterval(typewriterInterval);
+        }
+      }, 75);
+
+      if (!game.oppLockedOut) {
+        const diffMeta = DIFFICULTY_META[game.difficulty];
+        const delay = diffMeta.cpuDelayMin + Math.random() * (diffMeta.cpuDelayMax - diffMeta.cpuDelayMin);
+        cpuBuzzTimeout = setTimeout(() => {
+          if (game.phase === 'reading' && !game.oppLockedOut) {
+            onOpponentBuzz();
+          }
+        }, delay);
+      }
+    }
+
+    function renderBuzzerControl() {
+      const area = document.getElementById('control-area');
+      const disabled = game.playerLockedOut || game.phase !== 'reading';
+      area.innerHTML = `
+        <button id="main-buzzer" onclick="onPlayerBuzz()" ${disabled ? 'disabled' : ''}
+          class="buzzer-btn w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center text-white font-title font-black tracking-wider">
+          <span class="text-2xl sm:text-3xl drop-shadow">早押し！</span>
+          <span class="text-[11px] font-sans opacity-90 mt-1">${game.playerLockedOut ? '解答権なし' : 'PUSH TO BUZZ'}</span>
+        </button>
+        <div class="text-xs text-amber-300/80 mt-4">
+          ${game.playerLockedOut ? '⚠️ この問題はお手つき済みです（相手の解答待ち）' : '問題文の途中で押すと文章が止まり、1文字ずつの4択解答（20秒）に移ります'}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. プレイヤー早押し（オンライン排他制御 & CPU戦共通）
+    // =========================================================================
+    function onPlayerBuzz() {
+      if (game.phase !== 'reading' || game.playerLockedOut) return;
+
+      // オンライン対戦モードの場合はFirebase Transactionで先着1名のみ早押し権利獲得
+      if (game.mode === 'online') {
+        const buzzRef = db.ref(`rooms/${game.roomId}/buzzedBy`);
+        buzzRef.transaction((currentVal) => {
+          if (!currentVal) return game.myRole;
+          return; // すでに相手が押していたら中断
+        });
+        return;
+      }
+
+      // CPU対戦モード
+      clearInterval(typewriterInterval);
+      clearTimeout(cpuBuzzTimeout);
+      SFX.buzz();
+
+      game.phase = 'answering_player';
+      game.typedAnswer = '';
+      game.timeLeft = ANSWER_TIME_LIMIT;
+      game.buzzStartTime = performance.now();
+
+      const badge = document.getElementById('phase-status-badge');
+      badge.textContent = '🔴 あなたの解答権！';
+      badge.className = 'px-2.5 py-0.5 rounded-full bg-rose-700 text-white animate-pulse';
+
+      document.getElementById('answering-who-label').textContent = 'あなたの解答（1文字ずつ4択から選択）';
+      document.getElementById('answer-slots-area').classList.remove('hidden');
+
+      renderAnswerSlots();
+      renderFourChoiceTiles();
+      startAnswerCountdown('player');
+    }
+
+    function startAnswerCountdown(who) {
+      clearInterval(answerTimerInterval);
+      const timerEl = document.getElementById('timer-label');
+      timerEl.textContent = `${game.timeLeft.toFixed(1)}s`;
+
+      answerTimerInterval = setInterval(() => {
+        game.timeLeft = Math.max(0, game.timeLeft - 0.1);
+        timerEl.textContent = `${game.timeLeft.toFixed(1)}s`;
+        if (game.timeLeft <= 0) {
+          clearInterval(answerTimerInterval);
+          if (who === 'player') handlePlayerMistake("時間切れ！");
+        }
+      }, 100);
+    }
+
+    function renderAnswerSlots() {
+      const currentQ = game.deck[game.qIndex % game.deck.length];
+      const targetLen = currentQ.a.length;
+      const slotsEl = document.getElementById('answer-slots');
+
+      slotsEl.innerHTML = Array.from({ length: targetLen }, (_, idx) => {
+        const ch = game.typedAnswer[idx];
+        const isCurrent = idx === game.typedAnswer.length;
+        return `
+          <div class="w-9 h-10 sm:w-10 sm:h-11 rounded-lg flex items-center justify-center font-bold text-lg sm:text-xl border-2 ${
+            ch
+              ? 'bg-amber-900 text-amber-100 border-amber-700'
+              : isCurrent
+                ? 'bg-white text-amber-900 border-rose-600 ring-2 ring-rose-400/50'
+                : 'bg-amber-100/70 text-transparent border-amber-800/30'
+          }">
+            ${ch ? escapeHtml(ch) : '・'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function generateFourChoices(correctChar, subject) {
+      const engPool = "abcdefghijklmnopqrstuvwxyz";
+      const hiraPool = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽっゃゅょ";
+      const kataPool = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワンガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポッャュョー";
+
+      let pool = engPool;
+      if (subject !== 'english') {
+        const isKatakana = /[\u30A1-\u30F6ー]/.test(correctChar);
+        pool = isKatakana ? kataPool : hiraPool;
+      }
+
+      const choices = new Set([correctChar]);
+      while (choices.size < 4) {
+        choices.add(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      return Array.from(choices).sort(() => Math.random() - 0.5);
+    }
+
+    function renderFourChoiceTiles() {
+      const currentQ = game.deck[game.qIndex % game.deck.length];
+      const nextIndex = game.typedAnswer.length;
+      const correctChar = currentQ.a[nextIndex];
+      const choices = generateFourChoices(correctChar, currentQ.subject || game.subject);
+
+      const area = document.getElementById('control-area');
+      area.innerHTML = `
+        <div class="w-full max-w-md">
+          <div class="text-center text-xs text-amber-300 mb-3 font-bold">
+            ${nextIndex + 1}文字目を選択してください（間違えると即お手つき！）
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${choices.map(ch => `
+              <button onclick="onSelectCharTile('${ch}')"
+                class="tile-btn h-16 sm:h-20 rounded-xl font-title font-black text-2xl sm:text-3xl flex items-center justify-center">
+                ${escapeHtml(ch)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function onSelectCharTile(selectedChar) {
+      if (game.phase !== 'answering_player') return;
+      const currentQ = game.deck[game.qIndex % game.deck.length];
+      const expectedChar = currentQ.a[game.typedAnswer.length];
+
+      if (selectedChar === expectedChar) {
+        game.typedAnswer += selectedChar;
+        renderAnswerSlots();
+
+        if (game.mode === 'online') {
+          db.ref(`rooms/${game.roomId}/typedAnswer`).set(game.typedAnswer);
+        }
+
+        if (game.typedAnswer.length === currentQ.a.length) {
+          clearInterval(answerTimerInterval);
+          const elapsed = ((performance.now() - game.buzzStartTime) / 1000).toFixed(2);
+          game.responseTimes.push(parseFloat(elapsed));
+          handlePlayerCorrect(currentQ);
+        } else {
+          SFX.charOk();
+          renderFourChoiceTiles();
+        }
+      } else {
+        clearInterval(answerTimerInterval);
+        handlePlayerMistake(`「${selectedChar}」は誤り！（正解は「${expectedChar}」）`);
+      }
+    }
+
+    function handlePlayerCorrect(currentQ) {
+      if (game.mode === 'online') {
+        const nextScore = game.playerScore + 1;
+        const updates = {};
+        updates[`${game.myRole}/score`] = nextScore;
+        updates[`roundResult`] = {
+          key: `res_${game.qIndex}_${Date.now()}`,
+          winner: game.myRole,
+          banner: `⭕ ${state.nickname} が正解！ +1点`,
+          summary: '正解 (+1)'
+        };
+        db.ref(`rooms/${game.roomId}`).update(updates);
+
+        setTimeout(() => {
+          if (nextScore >= TARGET_SCORE) {
+            db.ref(`rooms/${game.roomId}/status`).set('finished');
+          } else {
+            db.ref(`rooms/${game.roomId}`).update({
+              qIndex: game.qIndex + 1,
+              buzzedBy: '',
+              lockedOut: {},
+              typedAnswer: '',
+              roundResult: null
+            });
+          }
+        }, 1800);
+        return;
+      }
+
+      SFX.correct();
+      game.phase = 'round_end';
+      game.playerScore++;
+      updateScoreBoard();
+      game.history.push({ q: currentQ.q, display: currentQ.display, result: '正解 (+1)' });
+
+      document.getElementById('control-area').innerHTML = `
+        <div class="text-center animate-pop">
+          <div class="text-2xl sm:text-3xl font-title font-black text-amber-300 mb-1">⭕ 正解！ +1点</div>
+          <div class="text-sm text-amber-100">答え：<strong class="text-amber-300">${escapeHtml(currentQ.display)}</strong></div>
+        </div>
+      `;
+      document.getElementById('question-text').textContent = currentQ.q;
+
+      setTimeout(() => { game.qIndex++; startNextQuestion(); }, 1700);
+    }
+
+    function handlePlayerMistake(reasonText) {
+      SFX.wrong();
+      const qBox = document.getElementById('question-box');
+      qBox.classList.add('animate-shake');
+      setTimeout(() => qBox.classList.remove('animate-shake'), 400);
+
+      if (game.mode === 'online') {
+        const nextScore = Math.max(0, game.playerScore - 1);
+        const updates = {};
+        updates[`${game.myRole}/score`] = nextScore;
+        updates[`lockedOut/${game.myRole}`] = true;
+        updates[`typedAnswer`] = '';
+        updates[`buzzedBy`] = '';
+
+        if (game.oppLockedOut) {
+          updates[`roundResult`] = {
+            key: `res_${game.qIndex}_${Date.now()}`,
+            winner: 'none',
+            banner: '❌ 両者お手つき！次の問題へ',
+            summary: '両者不正解'
+          };
+          db.ref(`rooms/${game.roomId}`).update(updates);
+          setTimeout(() => {
+            db.ref(`rooms/${game.roomId}`).update({
+              qIndex: game.qIndex + 1,
+              buzzedBy: '',
+              lockedOut: {},
+              typedAnswer: '',
+              roundResult: null
+            });
+          }, 1900);
+        } else {
+          db.ref(`rooms/${game.roomId}`).update(updates);
+        }
+        return;
+      }
+
+      game.playerLockedOut = true;
+      game.playerScore = Math.max(0, game.playerScore - 1);
+      updateScoreBoard();
+
+      const currentQ = game.deck[game.qIndex % game.deck.length];
+      const area = document.getElementById('control-area');
+
+      if (game.oppLockedOut) {
+        game.phase = 'round_end';
+        game.history.push({ q: currentQ.q, display: currentQ.display, result: '両者不正解' });
+        area.innerHTML = `
+          <div class="text-center animate-pop">
+            <div class="text-xl font-title font-black text-rose-400 mb-1">❌ お手つき！減点（-1点）</div>
+            <div class="text-xs text-rose-200 mb-2">${escapeHtml(reasonText)}</div>
+            <div class="text-sm text-amber-100">正解は：<strong class="text-amber-300">${escapeHtml(currentQ.display)}</strong></div>
+          </div>
+        `;
+        document.getElementById('question-text').textContent = currentQ.q;
+        setTimeout(() => { game.qIndex++; startNextQuestion(); }, 1900);
+        return;
+      }
+
+      area.innerHTML = `
+        <div class="text-center animate-pop">
+          <div class="text-xl font-title font-black text-rose-400 mb-1">❌ お手つき！ 減点（-1点）</div>
+          <div class="text-xs text-rose-200 mb-2">${escapeHtml(reasonText)}</div>
+          <div class="text-xs text-amber-300 font-bold">相手（${escapeHtml(game.oppName)}）に解答チャンスが移ります！</div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        if (game.phase !== 'round_end') {
+          document.getElementById('phase-status-badge').textContent = '相手へ解答チャンス移動！';
+          document.getElementById('phase-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-100';
+          resumeReadingAndCpuTimer();
+          clearTimeout(cpuBuzzTimeout);
+          cpuBuzzTimeout = setTimeout(() => {
+            if (game.phase === 'reading' && !game.oppLockedOut) onOpponentBuzz();
+          }, 1100);
+        }
+      }, 1300);
+    }
+
+    // =========================================================================
+    // 10. CPUシミュレーション処理
+    // =========================================================================
+    function onOpponentBuzz() {
+      if (game.phase !== 'reading' || game.oppLockedOut) return;
+      clearInterval(typewriterInterval);
+      clearTimeout(cpuBuzzTimeout);
+      SFX.buzz();
+
+      game.phase = 'answering_opp';
+      game.typedAnswer = '';
+      const currentQ = game.deck[game.qIndex % game.deck.length];
+      const diffMeta = DIFFICULTY_META[game.difficulty];
+      const willSucceed = Math.random() < diffMeta.cpuAcc;
+      const failAtIndex = willSucceed ? -1 : Math.floor(Math.random() * currentQ.a.length);
+
+      const badge = document.getElementById('phase-status-badge');
+      badge.textContent = `🔵 ${game.oppName} が早押し！`;
+      badge.className = 'px-2.5 py-0.5 rounded-full bg-sky-800 text-white';
+      document.getElementById('answering-who-label').textContent = `${game.oppName} が解答入力中...`;
+      document.getElementById('timer-label').textContent = '入力中';
+      document.getElementById('answer-slots-area').classList.remove('hidden');
+      renderAnswerSlots();
+
+      document.getElementById('control-area').innerHTML = `
+        <div class="text-center">
+          <div class="text-lg font-title font-bold text-sky-300 mb-2">${escapeHtml(game.oppName)} が解答しています...</div>
+          <div class="text-xs text-amber-300/80">相手が途中で文字を間違えると、あなたに解答チャンスが回ってきます！</div>
+        </div>
+      `;
+
+      let step = 0;
+      cpuAnswerInterval = setInterval(() => {
+        if (!willSucceed && step === failAtIndex) {
+          clearInterval(cpuAnswerInterval);
+          handleOpponentMistake(currentQ);
+          return;
+        }
+        game.typedAnswer += currentQ.a[step];
+        SFX.charOk();
+        renderAnswerSlots();
+        step++;
+        if (step >= currentQ.a.length) {
+          clearInterval(cpuAnswerInterval);
+          handleOpponentCorrect(currentQ);
+        }
+      }, 420);
+    }
+
+    function handleOpponentCorrect(currentQ) {
+      SFX.wrong();
+      game.phase = 'round_end';
+      game.oppScore++;
+      updateScoreBoard();
+      game.history.push({ q: currentQ.q, display: currentQ.display, result: '相手正解' });
+
+      document.getElementById('question-text').textContent = currentQ.q;
+      document.getElementById('control-area').innerHTML = `
+        <div class="text-center animate-pop">
+          <div class="text-xl font-title font-black text-sky-300 mb-1">相手が正解！ (+1点)</div>
+          <div class="text-sm text-amber-100">答え：<strong class="text-amber-300">${escapeHtml(currentQ.display)}</strong></div>
+        </div>
+      `;
+      setTimeout(() => { game.qIndex++; startNextQuestion(); }, 1700);
+    }
+
+    function handleOpponentMistake(currentQ) {
+      SFX.correct();
+      game.oppLockedOut = true;
+      game.oppScore = Math.max(0, game.oppScore - 1);
+      updateScoreBoard();
+
+      if (game.playerLockedOut) {
+        game.phase = 'round_end';
+        game.history.push({ q: currentQ.q, display: currentQ.display, result: '両者不正解' });
+        document.getElementById('question-text').textContent = currentQ.q;
+        document.getElementById('control-area').innerHTML = `
+          <div class="text-center animate-pop">
+            <div class="text-xl font-title font-black text-amber-300 mb-1">相手もお手つき！ (-1点)</div>
+            <div class="text-sm text-amber-100">正解は：<strong class="text-amber-300">${escapeHtml(currentQ.display)}</strong></div>
+          </div>
+        `;
+        setTimeout(() => { game.qIndex++; startNextQuestion(); }, 1800);
+        return;
+      }
+
+      document.getElementById('control-area').innerHTML = `
+        <div class="text-center animate-pop">
+          <div class="text-xl font-title font-black text-amber-300 mb-1">⚡ 相手がお手つき（-1点）！</div>
+          <div class="text-sm text-emerald-300 font-bold">あなたに早押しチャンスが回ってきました！</div>
+        </div>
+      `;
+      setTimeout(() => {
+        if (game.phase !== 'round_end') {
+          document.getElementById('phase-status-badge').textContent = 'チャンス！早押しボタンを押せ！';
+          document.getElementById('phase-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-emerald-700 text-white';
+          resumeReadingAndCpuTimer();
+        }
+      }, 1100);
+    }
+
+    // =========================================================================
+    // 11. リザルト画面（レート変動・Xシェア・バナー広告枠③）
+    // =========================================================================
+    function finishMatch() {
+      clearAllTimers();
+      const isWin = game.playerScore >= TARGET_SCORE;
+      if (isWin) SFX.win();
+
+      let oldRating = state.rating;
+      let delta = 0;
+      if (game.isRanked) {
+        const expected = 1 / (1 + Math.pow(10, (game.oppRating - oldRating) / 400));
+        const actual = isWin ? 1 : 0;
+        delta = Math.round(32 * (actual - expected));
+        if (isWin && delta < 8) delta = 8;
+        if (!isWin && delta > -8) delta = -8;
+        state.rating = Math.max(1000, oldRating + delta);
+        localStorage.setItem('quiz_rating', String(state.rating));
+        updateHeaderStatus();
+      }
+
+      const avgSpeed = game.responseTimes.length > 0
+        ? (game.responseTimes.reduce((a, b) => a + b, 0) / game.responseTimes.length).toFixed(2) + '秒'
+        : '-';
+
+      const shareText = encodeURIComponent(
+        `【受験早押し決戦】${SUBJECT_META[game.subject].name}（${DIFFICULTY_META[game.difficulty].name}）で${isWin ? '勝利🏆' : '激戦の末敗北🔥'}！（${game.playerScore} - ${game.oppScore}）\n` +
+        (game.isRanked ? `公式レート: ${oldRating} → ${state.rating} (${delta >= 0 ? '+' + delta : delta})【${getRankTitle(state.rating)}】\n` : '') +
+        `平均解答スピード: ${avgSpeed}\n#受験早押し決戦 #大学受験`
+      );
+
+      const main = document.getElementById('main-view');
+      main.innerHTML = `
+        <div class="classic-panel rounded-2xl p-6 sm:p-8 text-center animate-pop space-y-6">
+          <div>
+            <div class="text-xs tracking-widest text-amber-400 font-cinzel mb-1">MATCH RESULT</div>
+            <h2 class="font-title font-black text-3xl sm:text-4xl ${isWin ? 'text-amber-300' : 'text-rose-400'}">
+              ${isWin ? '🏆 勝利！ 7点先取達成！' : '惜敗… 次こそ合格を掴め！'}
+            </h2>
+            <div class="font-cinzel font-black text-3xl mt-3 text-amber-100">
+              ${game.playerScore} <span class="text-base text-amber-400">vs</span> ${game.oppScore}
+            </div>
+          </div>
+
+          ${game.isRanked ? `
+            <div class="bg-[#120c08] border border-amber-500/60 rounded-xl p-4 max-w-md mx-auto">
+              <div class="text-xs text-amber-300/80 mb-1">公式レーティング変動</div>
+              <div class="font-cinzel font-black text-2xl text-amber-200">
+                ${oldRating} → <span class="text-amber-300">${state.rating}</span>
+                <span class="text-base ml-1 ${delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${delta >= 0 ? '+' + delta : delta})</span>
+              </div>
+              <div class="text-xs text-amber-300 mt-1">現在の称号：<strong>${getRankTitle(state.rating)}</strong></div>
+            </div>
+          ` : ''}
+
+          <div class="text-xs text-amber-200/80">
+            平均解答入力スピード：<strong class="text-amber-300">${avgSpeed}</strong>
+          </div>
+
+          <div class="max-w-md mx-auto space-y-3">
+            <a href="https://twitter.com/intent/tweet?text=${shareText}" target="_blank" rel="noopener noreferrer"
+              class="block w-full py-3 rounded-xl bg-black hover:bg-neutral-900 border border-neutral-600 text-white font-bold text-sm transition">
+              𝕏（旧Twitter）で戦績をポストして自慢する
+            </a>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="startCpuBattle(${game.isRanked}, '${escapeHtml(game.oppName)}', ${game.oppRating})"
+                class="gold-btn py-3 rounded-xl font-title font-bold text-base">
+                もう一度戦う
+              </button>
+              <button onclick="goHome()"
+                class="py-3 rounded-xl border border-amber-600/70 text-amber-200 hover:bg-amber-900/40 font-bold text-sm">
+                ホームへ戻る
+              </button>
+            </div>
+          </div>
+
+          <!-- バナー広告枠③：リザルト画面下部 -->
+          ${renderAdBanner('RESULT_SCREEN_BANNER')}
+
+          <div class="text-left bg-[#120c08] border border-amber-800/50 rounded-xl p-4 max-h-60 overflow-y-auto">
+            <div class="text-xs font-bold text-amber-300 mb-2">◆ 出題された問題の振り返り</div>
+            <div class="space-y-2 text-xs">
+              ${game.history.map((h, i) => `
+                <div class="pb-2 border-b border-amber-900/40 last:border-none">
+                  <div class="flex justify-between text-amber-400/90">
+                    <span>第${i + 1}問</span>
+                    <span>${escapeHtml(h.result)}</span>
+                  </div>
+                  <div class="text-amber-100 mt-0.5">${escapeHtml(h.q)}</div>
+                  <div class="text-amber-300 font-bold mt-0.5">答え：${escapeHtml(h.display)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. サブ機能モーダル（自作問題・大会開催・AdSense審査用情報ページ）
+    // =========================================================================
+    function openCustomCreatorModal() {
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      modal.innerHTML = `
+        <div class="classic-panel rounded-2xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-amber-800/60 mb-4">
+            <h3 class="font-title font-black text-xl text-amber-200">✍️ オリジナル問題作成</h3>
+            <button onclick="closeModal()" class="text-amber-400 hover:text-white text-xl">✕</button>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs text-amber-300 mb-1">科目区分</label>
+              <select id="custom-subj" class="w-full bg-[#120c08] border border-amber-600/70 rounded-lg px-3 py-2 text-amber-100">
+                <option value="english">英単語（答えは小文字アルファベット）</option>
+                <option value="japanese_history">日本史（答えはひらがな・カタカナ）</option>
+                <option value="world_history">世界史（答えはひらがな・カタカナ）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-amber-300 mb-1">問題文</label>
+              <input id="custom-q" type="text" placeholder="例：1603年に江戸幕府を開いた初代将軍は？"
+                class="w-full bg-[#120c08] border border-amber-600/70 rounded-lg px-3 py-2 text-amber-100" />
+            </div>
+            <div>
+              <label class="block text-xs text-amber-300 mb-1">正解の文字列</label>
+              <input id="custom-a" type="text" placeholder="例：とくがわいえやす"
+                class="w-full bg-[#120c08] border border-amber-600/70 rounded-lg px-3 py-2 text-amber-100" />
+            </div>
+            <button onclick="addCustomQuestion()" class="gold-btn w-full py-2.5 rounded-xl font-bold">＋ この問題を登録する</button>
+          </div>
+          <div class="mt-5 pt-4 border-t border-amber-800/60">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-amber-300">登録済み自作問題（${state.customQuestions.length}問）</span>
+              ${state.customQuestions.length > 0 ? `
+                <button onclick="closeModal(); startCpuBattle(false, '自作問題テストAI', 1500, true)"
+                  class="text-xs px-2.5 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-white font-bold">
+                  ▶ 自作問題だけでテスト対戦
+                </button>
+              ` : ''}
+            </div>
+            <div class="space-y-2 max-h-44 overflow-y-auto text-xs">
+              ${state.customQuestions.length === 0
+                ? '<div class="text-amber-300/60 py-3 text-center">まだ自作問題はありません</div>'
+                : state.customQuestions.map((item, idx) => `
+                  <div class="bg-[#120c08] p-2.5 rounded-lg border border-amber-900/50 flex justify-between items-start gap-2">
+                    <div>
+                      <div class="text-amber-100">${escapeHtml(item.q)}</div>
+                      <div class="text-amber-400 font-bold mt-0.5">答え：${escapeHtml(item.a)}</div>
+                    </div>
+                    <button onclick="deleteCustomQuestion(${idx})" class="text-rose-400 hover:text-rose-300 shrink-0">削除</button>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCustomQuestion() {
+      const subj = document.getElementById('custom-subj').value;
+      const q = document.getElementById('custom-q').value.trim();
+      const a = document.getElementById('custom-a').value.trim();
+      if (!q || a.length < 2) { alert("問題文と2文字以上の正解を入力してください。"); return; }
+      if (subj === 'english' && !/^[a-z]+$/.test(a)) { alert("英単語の正解は「小文字アルファベット（a〜z）」のみで入力してください。"); return; }
+      if (subj !== 'english' && !/^[\u3041-\u3096\u30A1-\u30F6ー]+$/.test(a)) { alert("日本史・世界史の正解は「ひらがな・カタカナ」のみで入力してください。"); return; }
+      state.customQuestions.push({ subject: subj, q, a });
+      localStorage.setItem('quiz_custom_questions', JSON.stringify(state.customQuestions));
+      openCustomCreatorModal();
+      renderHome();
+    }
+
+    function deleteCustomQuestion(idx) {
+      state.customQuestions.splice(idx, 1);
+      localStorage.setItem('quiz_custom_questions', JSON.stringify(state.customQuestions));
+      openCustomCreatorModal();
+      renderHome();
+    }
+
+    function openTournamentModal() {
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (!state.tournamentPassUnlocked) {
+        modal.innerHTML = `
+          <div class="classic-panel rounded-2xl p-6 max-w-lg w-full animate-pop">
+            <div class="flex items-center justify-between pb-3 border-b border-amber-800/60 mb-4">
+              <h3 class="font-title font-black text-xl text-amber-200">👑 クイズ大会主催プラン</h3>
+              <button onclick="closeModal()" class="text-amber-400 hover:text-white text-xl">✕</button>
+            </div>
+            <p class="text-xs text-amber-200/85 leading-relaxed mb-4">
+              最大8人同時参加の早押しバトルロワイヤル大会を開催できます。自作オリジナル問題セットの出題にも対応！
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              <div class="bg-[#120c08] border border-amber-600/60 rounded-xl p-4">
+                <div class="text-xs text-amber-400 font-bold">単発開催チケット</div>
+                <div class="font-cinzel font-black text-2xl text-amber-200 my-1">¥500 <span class="text-xs font-sans">/ 1大会</span></div>
+                <div class="text-[11px] text-amber-200/70">文化祭・SNS企画・友達との特別大会に最適</div>
+              </div>
+              <div class="bg-[#120c08] border-2 border-amber-400 rounded-xl p-4 relative">
+                <span class="absolute -top-2.5 right-3 bg-amber-400 text-black text-[10px] font-bold px-2 py-0.5 rounded-full">人気</span>
+                <div class="text-xs text-amber-300 font-bold">主催者月額パス</div>
+                <div class="font-cinzel font-black text-2xl text-amber-300 my-1">¥980 <span class="text-xs font-sans">/ 月</span></div>
+                <div class="text-[11px] text-amber-200/70">期間中何度でも大会開催無制限＋専用ランキング</div>
+              </div>
+            </div>
+            <div class="bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-3.5 text-center mb-4">
+              <div class="text-xs text-emerald-300 font-bold mb-1">🧪 プロトタイプ検証用：βテスト無料開放中</div>
+              <p class="text-[11px] text-emerald-200/80 mb-2.5">現在は開発版のため、課金なしで大会ロビーの動作を確認できます。</p>
+              <button onclick="state.tournamentPassUnlocked = true; openTournamentLobby();" class="gold-btn w-full py-2.5 rounded-lg font-bold text-sm">
+                無料テストパスで大会ルームを発行する
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        openTournamentLobby();
+      }
+    }
+
+    function openTournamentLobby() {
+      const tourneyCode = "T-" + Math.floor(10000 + Math.random() * 90000);
+      const modal = document.getElementById('modal-root');
+      modal.innerHTML = `
+        <div class="classic-panel rounded-2xl p-6 max-w-lg w-full animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-amber-800/60 mb-4">
+            <h3 class="font-title font-black text-xl text-amber-200">👑 大会ロビー（最大8人同時早押し）</h3>
+            <button onclick="closeModal()" class="text-amber-400 hover:text-white text-xl">✕</button>
+          </div>
+          <div class="bg-[#120c08] border border-amber-500/60 rounded-xl p-3 text-center mb-4">
+            <div class="text-[11px] text-amber-300">大会招待コード（SNSで共有）</div>
+            <div class="font-cinzel font-black text-2xl text-amber-200 tracking-widest">${tourneyCode}</div>
+          </div>
+          <div class="mb-4">
+            <div class="text-xs font-bold text-amber-300 mb-2">参加者リスト（8 / 8人 満員御礼デモ）</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              ${[state.nickname + " (主催)", "早稲田志望A", "慶應経済志望", "旧帝大チャレンジャー", "英単語マスター", "日本史ガチ勢", "世界史マニア", "現役高3受験生"].map((p, i) => `
+                <div class="bg-[#120c08] border border-amber-900/60 px-3 py-2 rounded-lg flex items-center justify-between">
+                  <span class="truncate text-amber-100">${i + 1}. ${escapeHtml(p)}</span>
+                  <span class="text-emerald-400 text-[10px]">準備OK</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <button onclick="closeModal(); startCpuBattle(false, '大会決勝ライバル(8人勝ち抜き)', 1750, ${state.customQuestions.length > 0})"
+            class="gold-btn w-full py-3 rounded-xl font-title font-black text-base">
+            🔥 大会バトルを開始する！
+          </button>
+        </div>
+      `;
+    }
+
+    // AdSense審査用：サイトコンテンツ・プライバシーポリシーモーダル
+    function openInfoModal(type) {
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const contents = {
+        rules: {
+          title: "📖 遊び方・公式対戦ルール",
+          body: `
+            <p class="mb-2"><strong>1. 勝利条件（7点先取）：</strong>先に7ポイントを獲得したプレイヤーの勝利となります。</p>
+            <p class="mb-2"><strong>2. 早押しシステム：</strong>問題文は1文字ずつ表示されます。答えが分かった瞬間に赤い「早押し！」ボタンを押してください。問題文の途中でも解答可能です。</p>
+            <p class="mb-2"><strong>3. 1文字ずつの4択入力（制限時間20秒）：</strong>早押しに成功すると、正解の文字数分のスロットと4択文字パネルが表示されます。1文字目から順番に正しい文字を選んでください。</p>
+            <p><strong>4. お手つきペナルティ：</strong>制限時間超過、または1文字でも誤った文字を選択すると即お手つきとなり、<strong>自分のスコアから-1点減点</strong>されたうえで、対戦相手に早押し・解答権が移動します。</p>
+          `
+        },
+        guide: {
+          title: "🎓 科目別・大学受験早押し攻略ガイド",
+          body: `
+            <p class="mb-2"><strong>【英単語】</strong>問題文の意味がすべて表示される前に、語頭（接頭辞）のイメージからスペルを確定させるのが高レートのコツです。初級は共通テスト頻出語、鬼レベルは早慶・難関国公立レベルを収録しています。</p>
+            <p class="mb-2"><strong>【日本史】</strong>問題文冒頭の「西暦（年号）」が見えた瞬間に時代と出来事を絞り込むことで、確定ポイントが大幅に早まります。解答はすべて「ひらがな・カタカナ」で入力します。</p>
+            <p><strong>【世界史】</strong>条約名・戦乱名・人物名のカタカナ表記（長音「ー」や中黒なし表記）に慣れておくことで、20秒の制限時間内に余裕を持って完答できます。</p>
+          `
+        },
+        privacy: {
+          title: "🔒 プライバシーポリシー・広告配信について",
+          body: `
+            <p class="mb-2"><strong>1. 個人情報の取り扱い：</strong>当サイト（受験早押し決戦）では、ニックネームやレーティング情報、学習履歴をお使いのブラウザのローカルストレージおよび通信同期用データベース（Firebase Realtime Database）に保存しますが、氏名・住所・メールアドレス等の個人特定情報は収集いたしません。</p>
+            <p class="mb-2"><strong>2. 広告の配信について：</strong>当サイトでは、第三者配信の広告サービス（Google AdSense等）を利用する場合があります。広告配信事業者は、ユーザーの興味に応じた商品やサービスの広告を表示するため、Cookie（クッキー）を使用することがあります。</p>
+            <p><strong>3. 免責事項：</strong>掲載されている入試問題の正確性には万全を期しておりますが、利用者が当サイトの情報を用いて行う一切の行為について責任を負うものではありません。</p>
+          `
+        },
+        contact: {
+          title: "📮 運営情報・お問い合わせ",
+          body: `
+            <p class="mb-2"><strong>サービス名：</strong>受験早押し決戦（大学受験知識バトル）</p>
+            <p class="mb-2"><strong>開発・運営：</strong>受験早押し決戦 開発チーム</p>
+            <p>問題の誤植報告・新科目のリクエスト・学習塾様向け導入のご相談は、公式X（Twitter）アカウントのDMまたはお問い合わせ窓口までご連絡ください。</p>
+          `
+        }
+      };
+
+      const info = contents[type];
+      modal.innerHTML = `
+        <div class="classic-panel rounded-2xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-amber-800/60 mb-4">
+            <h3 class="font-title font-black text-lg text-amber-200">${info.title}</h3>
+            <button onclick="closeModal()" class="text-amber-400 hover:text-white text-xl">✕</button>
+          </div>
+          <div class="text-xs text-amber-100/90 leading-relaxed space-y-2">
+            ${info.body}
+          </div>
+          <button onclick="closeModal()" class="gold-btn w-full py-2.5 rounded-xl font-bold text-sm mt-5">閉じる</button>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modal-root');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
