@@ -136,104 +136,114 @@
     }
     .animate-pop { animation: popIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
   /* === 質素・シンプルデザイン上書き === */
-/* === 質素・シンプルデザイン上書き（修正版） === */
+/* === 上品シンプル・ネイビー＆ブルー配色 === */
 body {
-  background: #f8fafc !important;
+  background: #f1f5f9 !important;
   background-image: none !important;
-  color: #111827 !important;
+  color: #1e293b !important;
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif !important;
 }
 
-/* タイトルのグラデーションを消して黒文字に */
+/* ヘッダーのタイトルを濃いネイビーに */
 header h1 {
   background: none !important;
-  -webkit-text-fill-color: #111827 !important;
-  color: #111827 !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
 }
 
-/* パネル類を白背景・グレー枠に */
+/* パネル類（白背景＋少し青みのある枠線＋ほんのり影） */
 .classic-panel {
   background: #ffffff !important;
-  color: #1f2937 !important;
-  border: 1px solid #d1d5db !important;
-  box-shadow: none !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
 }
 
-/* 暗い背景のカードや入力欄を薄いグレー背景に */
+/* 暗い背景だったカードや入力欄を柔らかいアイスブルー系に */
 [class*="bg-[#1"],
 [class*="bg-amber-900"],
 [class*="bg-amber-950"] {
-  background: #f3f4f6 !important;
-  border-color: #d1d5db !important;
-  color: #111827 !important;
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
 }
 
-/* 薄い黄色・白系の文字色をくっきりした濃いグレー・黒に */
+/* 薄い黄色・白系の文字色を濃いネイビーグレーに */
 [class*="text-amber-100"],
 [class*="text-amber-200"],
 [class*="text-amber-300"],
 [class*="text-amber-400"] {
-  color: #374151 !important;
+  color: #334155 !important;
 }
 
-/* 選択中ボタン（科目・難易度）をはっきり分かる色に */
+/* 選択中ボタン（科目・難易度）を鮮やかなブルーで強調 */
 button[class*="border-amber-300"],
 button[class*="bg-amber-900/60"] {
-  background: #e0f2fe !important;
-  border: 2px solid #0284c7 !important;
-  color: #0c4a6e !important;
+  background: #eff6ff !important;
+  border: 2px solid #2563eb !important;
+  color: #1d4ed8 !important;
 }
 
-/* 問題文カード */
+/* 難易度の文字色をくっきり表示 */
+.text-emerald-300 { color: #059669 !important; } /* 初級：エメラルド */
+.text-sky-300     { color: #0284c7 !important; } /* 中級：スカイブルー */
+.text-rose-400    { color: #e11d48 !important; } /* 鬼：ローズレッド */
+
+/* 問題文カード（少しクリーム色を入れて読みやすく） */
 .parchment-card {
-  background: #ffffff !important;
-  color: #111827 !important;
-  border: 2px solid #9ca3af !important;
-  box-shadow: none !important;
+  background: #fffbeb !important;
+  color: #1e293b !important;
+  border: 2px solid #d97706 !important;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08) !important;
 }
 
-/* メインボタン（黒背景・白文字） */
+/* メインボタン（知的なロイヤルブルー） */
 .gold-btn {
-  background: #111827 !important;
+  background: #1d4ed8 !important;
   color: #ffffff !important;
-  border: 1px solid #111827 !important;
-  box-shadow: none !important;
+  border: 1px solid #1e40af !important;
+  box-shadow: 0 2px 4px rgba(29, 78, 216, 0.25) !important;
 }
 .gold-btn:hover:not(:disabled) {
-  background: #374151 !important;
+  background: #1e40af !important;
   filter: none !important;
-  transform: none !important;
+  transform: translateY(-1px) !important;
 }
 
-/* 早押しボタン */
+/* 早押しボタン（鮮やかな赤で押しやすく） */
 .buzzer-btn {
   background: #dc2626 !important;
   color: #ffffff !important;
-  border: 4px solid #991b1b !important;
-  box-shadow: none !important;
+  border: 5px solid #fecaca !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35) !important;
+}
+.buzzer-btn:hover:not(:disabled) {
+  background: #b91c1c !important;
 }
 .buzzer-btn:disabled {
-  background: #d1d5db !important;
-  color: #6b7280 !important;
-  border-color: #9ca3af !important;
+  background: #cbd5e1 !important;
+  color: #64748b !important;
+  border-color: #94a3b8 !important;
+  box-shadow: none !important;
 }
 
 /* 4択タイルボタン */
 .tile-btn {
   background: #ffffff !important;
-  color: #111827 !important;
-  border: 1px solid #9ca3af !important;
-  box-shadow: none !important;
+  color: #0f172a !important;
+  border: 2px solid #94a3b8 !important;
+  box-shadow: 0 2px 0 #cbd5e1 !important;
 }
 .tile-btn:hover:not(:disabled) {
-  background: #f3f4f6 !important;
+  background: #eff6ff !important;
+  border-color: #2563eb !important;
 }
 
 /* 広告枠 */
 .ad-banner-slot {
-  background: #f9fafb !important;
-  border: 1px dashed #d1d5db !important;
-  color: #6b7280 !important;
+  background: #f8fafc !important;
+  border: 1px dashed #94a3b8 !important;
+  color: #64748b !important;
 }
   </style>
 </head>
