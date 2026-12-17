@@ -1527,8 +1527,14 @@ button[class*="bg-amber-900/60"] {
           game.revealedChars++;
           document.getElementById('question-text').textContent = currentQ.q.slice(0, game.revealedChars);
           if (game.revealedChars % 2 === 1) SFX.tick();
+        }if (game.revealedChars < currentQ.q.length) {
+          game.revealedChars++;
+          document.getElementById('question-text').textContent = currentQ.q.slice(0, game.revealedChars);
+          if (game.revealedChars % 2 === 1) SFX.tick();
         } else {
           clearInterval(typewriterInterval);
+          // 問題文が全部出たら文字数ヒントを表示
+          document.getElementById('question-text').textContent = `${currentQ.q}（${currentQ.a.length}文字）`;
         }
       }, 75);
     }
@@ -1740,8 +1746,14 @@ button[class*="bg-amber-900/60"] {
           game.revealedChars++;
           document.getElementById('question-text').textContent = currentQ.q.slice(0, game.revealedChars);
           if (game.revealedChars % 2 === 1) SFX.tick();
+        } if (game.revealedChars < currentQ.q.length) {
+          game.revealedChars++;
+          document.getElementById('question-text').textContent = currentQ.q.slice(0, game.revealedChars);
+          if (game.revealedChars % 2 === 1) SFX.tick();
         } else {
           clearInterval(typewriterInterval);
+          // 問題文が全部出たら文字数ヒントを表示
+          document.getElementById('question-text').textContent = `${currentQ.q}（${currentQ.a.length}文字）`;
         }
       }, 75);
 
