@@ -135,6 +135,25 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+  /* === 質素・シンプルデザイン上書き === */
+body {
+  background: #fafafa !important;
+  color: #1f2937 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif !important;
+}
+
+button, .btn {
+  box-shadow: none !important;
+  background-image: none !important;
+  border-radius: 6px !important;
+  border: 1px solid #d1d5db !important;
+}
+
+.card, .panel, .container {
+  box-shadow: none !important;
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+}
   </style>
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-white flex flex-col justify-between">
@@ -2358,5 +2377,63 @@
 
     renderHome();
   </script>
+<!-- === サイト説明・遊び方（AdSense対策テキスト） === -->
+<section style="max-width: 720px; margin: 48px auto 24px; padding: 24px 20px; border-top: 1px solid #e5e7eb; color: #374151; font-size: 14px; line-height: 1.8; background: #ffffff;">
+  <h2 style="font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 12px;">受験早押し決戦とは</h2>
+  <p style="margin: 0 0 16px;">
+    「受験早押し決戦」は、大学受験生がスキマ時間に楽しく知識を定着させられる無料の早押しクイズゲームです。
+    英語・古文・日本史・世界史・地理／理科の5科目に対応しており、1文字ずつ表示される問題文から素早く正解を導き出す実践的なトレーニングができます。
+  </p>
+
+  <h3 style="font-size: 14px; font-weight: 600; color: #111827; margin: 16px 0 8px;">遊び方・ルール</h3>
+  <ul style="margin: 0 0 16px; padding-left: 20px;">
+    <li>7点先取の4択早押しバトルです。</li>
+    <li>問題文が少しずつ表示されるため、分かった瞬間に回答を選択します。</li>
+    <li>コンピューター戦での基礎固めや、リアルタイム対戦での腕試しが可能です。</li>
+  </ul>
+</section>
+
+<!-- === フッター・プライバシーポリシー === -->
+<footer style="max-width: 720px; margin: 0 auto 40px; padding: 16px 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 12px; line-height: 1.7; text-align: center;">
+  <div style="margin-bottom: 8px;">
+    <button type="button" onclick="document.getElementById('privacy-modal').style.display='block'" style="background: none; border: none; color: #4b5563; text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0 8px;">
+      プライバシーポリシー・免責事項
+    </button>
+    <a href="https://x.com/@Tombuuuu" target="_blank" rel="noopener noreferrer" style="color: #4b5563; text-decoration: underline; padding: 0 8px;">
+      お問い合わせ（X）
+    </a>
+  </div>
+  <p style="margin: 0;">© 2026 受験早押し決戦 運営事務局</p>
+</footer>
+
+<!-- === プライバシーポリシー表示用モーダル === -->
+<div id="privacy-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 9999; padding: 20px; overflow-y: auto;">
+  <div style="max-width: 640px; margin: 40px auto; background: #ffffff; color: #374151; padding: 28px 24px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 13px; line-height: 1.8;">
+    <h2 style="font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px;">プライバシーポリシー・免責事項</h2>
+
+    <h3 style="font-size: 13px; font-weight: 600; color: #111827; margin: 12px 0 4px;">1. 広告の配信について</h3>
+    <p style="margin: 0 0 12px;">
+      当サイト（https://juken-hayaoshi.net）では、第三者配信の広告サービス「Google AdSense」を利用しています。
+      広告配信事業者は、ユーザーの興味に応じた商品やサービスの広告を表示するため、当サイトや他サイトへのアクセスに関する情報（Cookie）を使用することがあります。
+      Cookieを無効にする設定およびGoogle AdSenseに関する詳細は「<a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener noreferrer" style="color: #2563eb;">Googleの広告ポリシーと規約</a>」をご確認ください。
+    </p>
+
+    <h3 style="font-size: 13px; font-weight: 600; color: #111827; margin: 12px 0 4px;">2. アクセス解析ツールについて</h3>
+    <p style="margin: 0 0 12px;">
+      当サイトでは、サイトの利用状況把握・品質向上のためにアクセス解析ツール（Firebase / Google Analytics等）を使用する場合があります。データ収集のためにCookieを使用しますが、個人を特定する情報は含まれません。
+    </p>
+
+    <h3 style="font-size: 13px; font-weight: 600; color: #111827; margin: 12px 0 4px;">3. 免責事項・著作権</h3>
+    <p style="margin: 0 0 16px;">
+      当サイトに掲載する問題・解説の正確性には努めておりますが、その完全性を保証するものではありません。当サイトの利用により生じたいかなる損害についても、運営者は責任を負いません。
+    </p>
+
+    <div style="text-align: center; margin-top: 20px;">
+      <button type="button" onclick="document.getElementById('privacy-modal').style.display='none'" style="padding: 8px 24px; background: #111827; color: #ffffff; border: none; border-radius: 4px; font-size: 13px; cursor: pointer;">
+        閉じる
+      </button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
