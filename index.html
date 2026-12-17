@@ -136,13 +136,22 @@
     }
     .animate-pop { animation: popIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
   /* === 質素・シンプルデザイン上書き === */
-/* === 質素・シンプルデザイン上書き === */
+/* === 質素・シンプルデザイン上書き（修正版） === */
 body {
   background: #f8fafc !important;
-  color: #1f2937 !important;
+  background-image: none !important;
+  color: #111827 !important;
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif !important;
 }
 
+/* タイトルのグラデーションを消して黒文字に */
+header h1 {
+  background: none !important;
+  -webkit-text-fill-color: #111827 !important;
+  color: #111827 !important;
+}
+
+/* パネル類を白背景・グレー枠に */
 .classic-panel {
   background: #ffffff !important;
   color: #1f2937 !important;
@@ -150,10 +159,32 @@ body {
   box-shadow: none !important;
 }
 
-.classic-panel * {
-  color: #1f2937;
+/* 暗い背景のカードや入力欄を薄いグレー背景に */
+[class*="bg-[#1"],
+[class*="bg-amber-900"],
+[class*="bg-amber-950"] {
+  background: #f3f4f6 !important;
+  border-color: #d1d5db !important;
+  color: #111827 !important;
 }
 
+/* 薄い黄色・白系の文字色をくっきりした濃いグレー・黒に */
+[class*="text-amber-100"],
+[class*="text-amber-200"],
+[class*="text-amber-300"],
+[class*="text-amber-400"] {
+  color: #374151 !important;
+}
+
+/* 選択中ボタン（科目・難易度）をはっきり分かる色に */
+button[class*="border-amber-300"],
+button[class*="bg-amber-900/60"] {
+  background: #e0f2fe !important;
+  border: 2px solid #0284c7 !important;
+  color: #0c4a6e !important;
+}
+
+/* 問題文カード */
 .parchment-card {
   background: #ffffff !important;
   color: #111827 !important;
@@ -161,10 +192,11 @@ body {
   box-shadow: none !important;
 }
 
+/* メインボタン（黒背景・白文字） */
 .gold-btn {
-  background: #1f2937 !important;
+  background: #111827 !important;
   color: #ffffff !important;
-  border: 1px solid #1f2937 !important;
+  border: 1px solid #111827 !important;
   box-shadow: none !important;
 }
 .gold-btn:hover:not(:disabled) {
@@ -173,6 +205,7 @@ body {
   transform: none !important;
 }
 
+/* 早押しボタン */
 .buzzer-btn {
   background: #dc2626 !important;
   color: #ffffff !important;
@@ -185,6 +218,7 @@ body {
   border-color: #9ca3af !important;
 }
 
+/* 4択タイルボタン */
 .tile-btn {
   background: #ffffff !important;
   color: #111827 !important;
@@ -195,6 +229,7 @@ body {
   background: #f3f4f6 !important;
 }
 
+/* 広告枠 */
 .ad-banner-slot {
   background: #f9fafb !important;
   border: 1px dashed #d1d5db !important;
