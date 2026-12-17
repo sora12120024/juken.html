@@ -136,23 +136,69 @@
     }
     .animate-pop { animation: popIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
   /* === 質素・シンプルデザイン上書き === */
+/* === 質素・シンプルデザイン上書き === */
 body {
-  background: #fafafa !important;
+  background: #f8fafc !important;
   color: #1f2937 !important;
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif !important;
 }
 
-button, .btn {
-  box-shadow: none !important;
-  background-image: none !important;
-  border-radius: 6px !important;
+.classic-panel {
+  background: #ffffff !important;
+  color: #1f2937 !important;
   border: 1px solid #d1d5db !important;
+  box-shadow: none !important;
 }
 
-.card, .panel, .container {
-  box-shadow: none !important;
+.classic-panel * {
+  color: #1f2937;
+}
+
+.parchment-card {
   background: #ffffff !important;
-  border: 1px solid #e5e7eb !important;
+  color: #111827 !important;
+  border: 2px solid #9ca3af !important;
+  box-shadow: none !important;
+}
+
+.gold-btn {
+  background: #1f2937 !important;
+  color: #ffffff !important;
+  border: 1px solid #1f2937 !important;
+  box-shadow: none !important;
+}
+.gold-btn:hover:not(:disabled) {
+  background: #374151 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+.buzzer-btn {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: 4px solid #991b1b !important;
+  box-shadow: none !important;
+}
+.buzzer-btn:disabled {
+  background: #d1d5db !important;
+  color: #6b7280 !important;
+  border-color: #9ca3af !important;
+}
+
+.tile-btn {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #9ca3af !important;
+  box-shadow: none !important;
+}
+.tile-btn:hover:not(:disabled) {
+  background: #f3f4f6 !important;
+}
+
+.ad-banner-slot {
+  background: #f9fafb !important;
+  border: 1px dashed #d1d5db !important;
+  color: #6b7280 !important;
 }
   </style>
 </head>
@@ -261,7 +307,7 @@ button, .btn {
   <div id="modal-root" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50"></div>
 
   <script>
-    const APP_PUBLIC_URL = "https://jukenhtml-3fdx.vercel.app";
+   const APP_PUBLIC_URL = "https://juken-hayaoshi.net";
 
     function trackEvent(eventName, params = {}) {
       try {
@@ -807,6 +853,8 @@ button, .btn {
 
     function renderHome() {
       updateHeaderStatus();
+      const guideArticle = document.querySelector('article');
+      if (guideArticle) guideArticle.style.display = '';
       const totalInCat = QUESTION_BANK[state.selectedSubject][state.selectedDifficulty].length;
       const seenInCat = QUESTION_BANK[state.selectedSubject][state.selectedDifficulty].filter(q => state.seenQuestionIds.has(q.id)).length;
 
@@ -1533,6 +1581,9 @@ button, .btn {
     }
 
     function renderBattleArena() {
+      const guideArticle = document.querySelector('article');
+      if (guideArticle) guideArticle.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'instant' });
       const main = document.getElementById('main-view');
       main.innerHTML = `
         <div class="space-y-4 animate-pop">
@@ -2226,7 +2277,7 @@ button, .btn {
       localStorage.setItem('quiz_custom_questions', JSON.stringify(state.customQuestions));
       openCustomCreatorModal();
       renderHome();
-    }
+     }
 
     function openTournamentModal() {
       const modal = document.getElementById('modal-root');
